@@ -1,7 +1,8 @@
 /**
  * Writes public/og.png, the 1200×630 image shown when the site is shared. It captures the LFSR diagram and the highlighted code line
  * at an XOR step from the dev server given as the first argument (default http://localhost:5173/), and lays them out beside the
- * title, large enough to read at the size of a link card. Run again when the screen changes.
+ * title, large enough to read at the size of a link card. Run again when the screen changes. If no XOR line becomes active within
+ * MAX_STEPS steps, it stops with an error and leaves public/og.png as it was.
  */
 import { chromium } from "@playwright/test";
 
@@ -13,8 +14,12 @@ const browser = await chromium.launch({ channel: "chrome" });
 const app = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 2 });
 await app.goto(new URL(QUERY, BASE).href);
 await app.locator("svg.lfsr").waitFor();
-for (let i = 0; i < MAX_STEPS && !(await app.locator(".code-line.active", { hasText: "^=" }).count()); i++)
-  await app.keyboard.press("ArrowRight");
+const xorLine = app.locator(".code-line.active", { hasText: "^=" });
+for (let i = 0; i < MAX_STEPS && !(await xorLine.count()); i++) await app.keyboard.press("ArrowRight");
+if (!(await xorLine.count())) {
+  await browser.close();
+  throw new Error(`no code line with "^=" became active within ${MAX_STEPS} steps; public/og.png was left as it was`);
+}
 await app.waitForTimeout(2500);
 const drawn = await app.locator("svg.lfsr").evaluate((svg) => {
   const boxes = [...svg.querySelectorAll("*")].map((e) => e.getBoundingClientRect()).filter((b) => b.width || b.height);
