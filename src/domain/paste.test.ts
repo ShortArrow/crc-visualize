@@ -167,6 +167,14 @@ describe("readCrc: a CRC given as one number or as its bytes", () => {
     expect(readCrc("29 B1 00", 16, E8, "be", 16)).toEqual({ ok: false, error: { code: "crcBytes", expected: 2 } });
   });
 
+  it("Given 2 bytes for a width of 12, When they read 0x0FFF and 0x1000, Then the first is the largest value read and the second is too wide", () => {
+    expect(readCrc("0F FF", 16, E8, "be", 12)).toEqual({ ok: true, value: { value: 0xfffn, bytes: [0x0f, 0xff] } });
+    expect(readCrc("10 00", 16, E8, "be", 12)).toEqual({
+      ok: false,
+      error: { code: "tooWide", width: 12, at: { line: 1, column: 1 } },
+    });
+  });
+
   it("Given 2 bytes above 12 bits for a width of 12, When read, Then it is an error at the first number", () => {
     expect(readCrc("FF FF", 16, E8, "be", 12)).toEqual({
       ok: false,
