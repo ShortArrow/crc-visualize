@@ -62,6 +62,9 @@ describe("checkHints", () => {
     expect(hints.every((h) => h.presets.length > 0)).toBe(true);
     expect(hints[0]!.hint).toBe("order");
   });
+  it("Given 0x2F and width 8, the smallest that gets hints, When trying the hints, Then CRC-8/SMBUS would match reflected", () => {
+    expect(names(presetsUnder(0x2fn, 8, "reflect"))).toContain("CRC-8/SMBUS");
+  });
   it("Given the check of CRC-5/USB reflected in 5 bits, When trying the hints with no width, Then no preset of a width below 8 is listed", () => {
     const listed = checkHints(CATALOGUE, 0x13n, undefined).flatMap((h) => h.presets);
     expect(listed.filter((p) => p.params.width < 8)).toEqual([]);

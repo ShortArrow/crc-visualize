@@ -28,6 +28,11 @@ describe("estimate", () => {
     expect(parseCrc("", 16)).toBeUndefined();
   });
 
+  it("Given a CRC text, When parsed for width 16, Then 0xFFFF is the largest value read and 0x10000 is rejected", () => {
+    expect(parseCrc("FFFF", 16)).toBe(0xffffn);
+    expect(parseCrc("10000", 16)).toBeUndefined();
+  });
+
   it("Given pairs made with CRC-16/MODBUS, When the catalogue is searched, Then CRC-16/MODBUS is found", () => {
     const p = params("CRC-16/MODBUS");
     const found = catalogueMatches([sample(p, "hello"), sample(p, "world!")], 16);

@@ -82,6 +82,11 @@ describe("rangeHints", () => {
     const range = { bytes: [0x31], from: 0, to: 0, last: 0 };
     expect(rangeHints(XMODEM, range, crcOfBytes(XMODEM, []))).toEqual([]);
   });
+  it("Given width 8, the smallest that gets hints, When the range ending 1 byte earlier would match, Then that is the hint", () => {
+    const smbus: CrcParams = { width: 8, poly: 0x07n, init: 0n, refin: false, refout: false, xorout: 0n };
+    const bytes = bytesOf("123456789");
+    expect(rangeHints(smbus, { bytes, from: 0, to: 8, last: 8 }, crcOfBytes(smbus, bytes.slice(0, 8)))).toEqual([-1]);
+  });
   it("Given width 5, When the range ending earlier would match, Then no hint is given", () => {
     const usb: CrcParams = { width: 5, poly: 0x5n, init: 0x1fn, refin: true, refout: true, xorout: 0x1fn };
     const bytes = bytesOf("123456789");
@@ -131,6 +136,11 @@ describe("presetHints", () => {
   });
   it("Given CRC-16/ARC, When your check is that of a 32-bit preset, Then no preset of another width is named", () => {
     expect(presetHints(CATALOGUE, arc.params, 0xcbf43926n, (p) => p.check)).toEqual([]);
+  });
+  it("Given CRC-8/SMBUS, of the smallest width that gets hints, When your check is that of CRC-8/MAXIM-DOW, Then it is named", () => {
+    const smbus = CATALOGUE.find((p) => p.name === "CRC-8/SMBUS")!;
+    const maxim = CATALOGUE.find((p) => p.name === "CRC-8/MAXIM-DOW")!;
+    expect(presetHints([smbus, maxim], smbus.params, maxim.check, (p) => p.check)).toEqual([maxim]);
   });
   it("Given CRC-5/USB, When your check is that of another 5-bit preset, Then no hint is given", () => {
     const usb = CATALOGUE.find((p) => p.name === "CRC-5/USB")!;
