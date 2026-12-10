@@ -14,6 +14,7 @@ The specification is in [docs/spec.md](docs/spec.md), and the design intent is i
 npm install
 npm run dev        # development server
 npm test           # unit tests (Vitest)
+npm run format:check   # formatting (Prettier), also checked in CI
 npm run e2e        # E2E tests (Playwright, using the installed Chrome)
 npm run build      # output static files to dist/
 npm run og-image   # regenerate public/og.png, the image shown when the site is shared (pass the dev server URL)
