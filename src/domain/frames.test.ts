@@ -13,6 +13,10 @@ describe("frameSpan", () => {
     expect(frameSpan(5, layout(), 16)).toEqual({ from: 0, to: 4 });
   });
 
+  it("Given from 2 and to 2, When a 5-byte frame is laid out, Then the range is the single byte 2", () => {
+    expect(frameSpan(5, layout({ from: 2, to: 2 }), 16)).toEqual({ from: 2, to: 2 });
+  });
+
   it("Given from 1 and to 2, When a 5-byte frame is laid out, Then the range is bytes 1 to 2", () => {
     expect(frameSpan(5, layout({ from: 1, to: 2 }), 16)).toEqual({ from: 1, to: 2 });
   });

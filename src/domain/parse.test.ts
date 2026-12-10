@@ -64,6 +64,10 @@ describe("parseConfig", () => {
     expect(errorsOf(form({ width }))).toHaveProperty("width");
   });
 
+  it("Given width 1, the smallest, When poly is 1, Then the parameters are valid", () => {
+    expect(errorsOf(form({ width: "1", poly: "1" }))).toEqual({});
+  });
+
   it("Given width 64, When the parameters of CRC-64/XZ are set, Then all 64 bits of each value are kept", () => {
     const r = parseConfig(
       form({ width: "64", poly: "0x42F0E1EBA9EA3693", init: "0xFFFFFFFFFFFFFFFF", xorout: "0xFFFFFFFFFFFFFFFF" }),

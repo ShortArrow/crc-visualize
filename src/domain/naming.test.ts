@@ -24,6 +24,13 @@ describe("polyFamilies", () => {
     ]);
   });
 
+  it("Given two presets sharing width and poly and one that shares neither, When grouped, Then the two make a family", () => {
+    const pick = (name: string) => CATALOGUE.find((p) => p.name === name)!;
+    const families = polyFamilies([pick("CRC-16/XMODEM"), pick("CRC-32/BZIP2"), pick("CRC-16/KERMIT")]);
+
+    expect(families.map((f) => f.rows.map((r) => r.preset.name))).toEqual([["CRC-16/XMODEM", "CRC-16/KERMIT"]]);
+  });
+
   it("Given the sample presets, When the poly 0x1021 family is inspected, Then it has 6 members in preset list order", () => {
     const ccitt = polyFamilies(SAMPLE_PRESETS).find((f) => f.poly === 0x1021n)!;
 

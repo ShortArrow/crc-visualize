@@ -134,6 +134,13 @@ describe("matchTable", () => {
       value: { shift: "left", firstDiff: { index: 5, yours: left[5]! ^ 1n, computed: left[5]! } },
     });
   });
+  it("Given the left-shift table with entry 0 changed, When matched, Then it first differs at 0", () => {
+    const pasted = left.map((v, i) => (i === 0 ? 1n : v));
+    expect(matchTable(XMODEM, pasted)).toEqual({
+      ok: true,
+      value: { shift: "left", firstDiff: { index: 0, yours: 1n, computed: 0n } },
+    });
+  });
   it("Given 256 zeros, which match both tables at index 0 only, When matched, Then the tie goes to the left shift, first differing at 1", () => {
     const zeros = Array.from({ length: 256 }, () => 0n);
     expect(matchTable(XMODEM, zeros)).toEqual({
@@ -167,6 +174,14 @@ describe("matchTableLog", () => {
     );
     expect(match.ok && match.value.firstDiff).toBe(3);
     expect(match.ok && match.value.rows[3]!.step).toBe(3);
+  });
+  it("Given crc after each byte with the 1st changed, When matched, Then the 1st row differs first", () => {
+    const match = matchTableLog(
+      XMODEM,
+      run,
+      after.map((v, i) => (i === 0 ? v ^ 1n : v)),
+    );
+    expect(match.ok && match.value.firstDiff).toBe(0);
   });
   it("Given CRC-16/ARC, whose table shifts right, When matched against its run, Then it is a right shift", () => {
     const arc = tableRun(ARC, CHECK)!;
