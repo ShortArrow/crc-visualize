@@ -117,6 +117,11 @@ function readEntry(entry: string): Breakpoint | undefined {
 
 /** Reads the URL parameter bp; entries that cannot be read and repeats of the same breakpoint are dropped. */
 export function breakpointsFromParam(param: string): Breakpoint[] {
-  const read = param.split(",").flatMap((entry) => readEntry(entry) ?? []);
-  return read.filter((bp, i) => read.findIndex((b) => keyOf(b) === keyOf(bp)) === i);
+  const seen = new Set<string>();
+  return param.split(",").flatMap((entry) => {
+    const bp = readEntry(entry);
+    if (!bp || seen.has(keyOf(bp))) return [];
+    seen.add(keyOf(bp));
+    return [bp];
+  });
 }

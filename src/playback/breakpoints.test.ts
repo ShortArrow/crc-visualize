@@ -135,6 +135,21 @@ describe("breakpointsToParam and breakpointsFromParam", () => {
       { kind: "line", runs: "shift", enabled: true },
     ]);
   });
+
+  it("Given the same breakpoint disabled and then enabled, When read, Then the first one is kept", () => {
+    expect(breakpointsFromParam("!byte3,xor,byte3")).toEqual([
+      { kind: "byte", byte: 3, enabled: false },
+      { kind: "line", runs: "xor", enabled: true },
+    ]);
+  });
+
+  it("Given 40000 different entries, as a shared link can carry, When read, Then it takes well under a second", () => {
+    const param = Array.from({ length: 40000 }, (_, i) => `bit${i}`).join(",");
+
+    const start = performance.now();
+    expect(breakpointsFromParam(param)).toHaveLength(40000);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
 });
 
 describe("updatePlayer with breakpoints", () => {
