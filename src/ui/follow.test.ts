@@ -6,6 +6,11 @@ describe("followScroll", () => {
     expect(followScroll({ left: 100, width: 400 }, { from: 150, to: 300 })).toBe(100);
   });
 
+  it("Given the part touching the left or the right edge of the view from inside, When following, Then the scroll position stays", () => {
+    expect(followScroll({ left: 100, width: 400 }, { from: 100, to: 150 })).toBe(100);
+    expect(followScroll({ left: 100, width: 400 }, { from: 450, to: 500 })).toBe(100);
+  });
+
   it("Given the part right of the view, When following, Then the part is centred", () => {
     expect(followScroll({ left: 0, width: 400 }, { from: 900, to: 1000 })).toBe(750);
   });
@@ -56,6 +61,9 @@ describe("followTarget", () => {
 describe("lineScroll", () => {
   it("Given the line wholly below the covered top of the view, When following, Then the scroll position stays", () => {
     expect(lineScroll({ left: 100, width: 200 }, 40, { from: 150, to: 170 })).toBe(100);
+  });
+  it("Given the line ending exactly at the end of the view, When following, Then the scroll position stays", () => {
+    expect(lineScroll({ left: 100, width: 200 }, 40, { from: 280, to: 300 })).toBe(100);
   });
   it("Given the line partly under the covered top, When following, Then its top is put just below the covered part", () => {
     expect(lineScroll({ left: 100, width: 200 }, 40, { from: 130, to: 150 })).toBe(90);
