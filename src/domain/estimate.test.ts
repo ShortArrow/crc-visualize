@@ -61,6 +61,11 @@ describe("estimate", () => {
     expect(bruteForce([sample(p, "a"), sample(p, "bc")], 16).status).toBe("needPair");
   });
 
+  it("Given width 17, one bit over the bound, When brute-forced, Then it is too wide", () => {
+    const p = params("CRC-16/MODBUS");
+    expect(bruteForce([sample(p, "hello"), sample(p, "world")], 17)).toEqual({ status: "tooWide", candidates: [] });
+  });
+
   it("Given width 32, When brute-forced, Then it is too wide, while the catalogue still finds CRC-32/ISO-HDLC", () => {
     const p = params("CRC-32/ISO-HDLC");
     const samples = [sample(p, "hello"), sample(p, "world")];

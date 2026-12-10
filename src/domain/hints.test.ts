@@ -42,6 +42,9 @@ describe("valueHints", () => {
   it("Given width 12, When the bytes of 0x0A0B are swapped, Then the result fits in 12 bits and would match", () => {
     expect(valueHints(0x0b0an, 0x0a0bn, 12, 0n)).toEqual(["order"]);
   });
+  it("Given width 7, one bit below the bound, When the value is reflected, Then no hint is given", () => {
+    expect(valueHints(0b1000000n, 0b0000001n, 7, 0n)).toEqual([]);
+  });
   it("Given width 5, When the value is reflected, Then no hint is given, as a transformed value matches by chance too often", () => {
     expect(valueHints(0b10000n, 0b00001n, 5, 0n)).toEqual([]);
   });
