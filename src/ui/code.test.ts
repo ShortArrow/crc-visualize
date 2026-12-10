@@ -203,6 +203,15 @@ describe("CODE_LANGS", () => {
   );
 
   it.each([
+    ["c", 32, "uint32_t crc = init;"],
+    ["c", 33, "uint64_t crc = init;"],
+    ["rust", 32, "let mut crc: u32 = init;"],
+    ["rust", 33, "let mut crc: u64 = init;"],
+  ] as const)("Given language %s and width %i, When the register is initialised, Then it is %s", (lang, width, line) => {
+    expect(lineOf({ ...plain3, width }, lang, "init")).toBe(line);
+  });
+
+  it.each([
     ["c", "0x42F0E1EBA9EA3693"],
     ["typescript", "0x42F0E1EBA9EA3693n"],
     ["fsharp", "0x42F0E1EBA9EA3693UL"],
