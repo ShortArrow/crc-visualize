@@ -63,4 +63,10 @@ describe("variables", () => {
 
     expect(variables(short, 1).map((v) => v.name)).not.toContain("byte");
   });
+
+  it("Given an empty input, When reading the variables, Then there is no byte variable", () => {
+    const empty = trace(plain3, []);
+
+    expect(variables(empty, 0).map((v) => v.name)).not.toContain("byte");
+  });
 });
