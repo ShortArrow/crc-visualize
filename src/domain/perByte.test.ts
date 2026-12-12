@@ -25,6 +25,15 @@ describe("perByte", () => {
     expect(rows.every((r) => r.right === reflectValue(r.register, 16))).toBe(true);
   });
 
+  it.each([
+    [true, false],
+    [false, true],
+  ])("Given refin %s and refout %s, When listed, Then no row has the register as a right shift holds it", (refin, refout) => {
+    const mixed: CrcParams = { ...ARC, refin, refout };
+
+    expect(perByte(mixed, trace(mixed, CHECK), CHECK)!.every((r) => !("right" in r))).toBe(true);
+  });
+
   it("Given an input that is not whole bytes, When listed, Then there is no per-byte view", () => {
     const bits: Bit[] = [1, 0, 1];
 
