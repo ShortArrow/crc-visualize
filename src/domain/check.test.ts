@@ -23,6 +23,10 @@ describe("check", () => {
     expect(crcBits(params("CRC-5/USB"), 0x19n)).toEqual(bytes(0x19));
   });
 
+  it("Given CRC 0xDAF of CRC-12/UMTS, which reflects only the output, When turned into appended bits, Then 12 bits from the MSB", () => {
+    expect(crcBits(params("CRC-12/UMTS"), 0xdafn)).toEqual([1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1]);
+  });
+
   it("Given a message, When the transmitted sequence is built, Then the CRC bits follow the message", () => {
     const p = params("CRC-16/IBM-3740");
     expect(frame(p, text("123456789"))).toEqual([...text("123456789"), ...bytes(0x29, 0xb1)]);
