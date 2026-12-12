@@ -38,6 +38,10 @@ describe("variables", () => {
     expect(valueOf(vars, "xorCount")).toBe("1");
   });
 
+  it("Given the 1st shift step, When reading the variables, Then feedback still has the value of its clock", () => {
+    expect(valueOf(variables(steps, at(steps, "shift")), "feedback")).toBe("1");
+  });
+
   it("Given the 1st feedback step of byte 1, When reading the variables, Then byte is byte 1", () => {
     const i = steps.findIndex((s) => s.kind === "feedback" && s.cursor === 8);
 
