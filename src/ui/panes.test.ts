@@ -16,6 +16,12 @@ describe("restoreLayout", () => {
     expect(restoreLayout(raw)).toEqual(DEFAULT_PANES);
   });
 
+  it("Given a stored number too large to be finite, When restoring, Then that item falls back to the default", () => {
+    const raw = JSON.stringify(custom).replace(String(custom.sidebarWidth), "1e999");
+
+    expect(restoreLayout(raw)).toEqual({ ...custom, sidebarWidth: DEFAULT_PANES.sidebarWidth });
+  });
+
   it("Given a stored value with malformed items, When restoring, Then only those items fall back to the defaults", () => {
     const raw = JSON.stringify({ ...custom, sidebarOpen: "no", panelRatio: "half" });
 
