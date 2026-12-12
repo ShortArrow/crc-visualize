@@ -78,6 +78,16 @@ describe("codeLines", () => {
     expect(codeLines(plain3, step, ja, "pseudo").find((l) => l.active)!.note).toBe("msb 1 ⊕ bit 0 = feedback 1");
   });
 
+  it("Given the init step with refin, refout and xorout all enabled, When building the code, Then no line carries a note", () => {
+    expect(codeLines(full3, initStep(full3), ja, "pseudo").filter((l) => l.note)).toEqual([]);
+  });
+
+  it("Given the shift step with refin, refout and xorout all enabled, When building the code, Then the if line alone carries a note", () => {
+    const noted = codeLines(full3, firstStep(full3, "1", "shift"), ja, "pseudo").filter((l) => l.note);
+
+    expect(noted.map((l) => [l.text.includes("if (feedback == 1)"), l.note])).toEqual([[true, "true"]]);
+  });
+
   it("Given the shift step of a clock with feedback 1, When building the code, Then the if is true and the body is not skipped", () => {
     const taken = firstStep(plain3, "1", "shift");
 
