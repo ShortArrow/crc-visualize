@@ -52,6 +52,13 @@ describe("polyFamilies", () => {
     expect(differs["CRC-16/XMODEM"]).toEqual({ init: true, reflect: false, xorout: false });
     expect(differs["CRC-16/IBM-SDLC"]).toEqual({ init: false, reflect: true, xorout: true });
   });
+
+  it("Given CRC-12/DECT and CRC-12/UMTS, which differ only in refout, When grouped, Then the second row differs in reflection alone", () => {
+    const pick = (name: string) => CATALOGUE.find((p) => p.name === name)!;
+    const [family] = polyFamilies([pick("CRC-12/DECT"), pick("CRC-12/UMTS")]);
+
+    expect(family!.rows[1]!.differs).toEqual({ init: false, reflect: true, xorout: false });
+  });
 });
 
 describe("aliasIndex", () => {
