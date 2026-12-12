@@ -68,6 +68,13 @@ describe("parseConfig", () => {
     expect(errorsOf(form({ width: "1", poly: "1" }))).toEqual({});
   });
 
+  it.each(["init", "xorout"] as const)(
+    "Given width 3, When only %s does not fit in 3 bits, Then it alone is invalid",
+    (field) => {
+      expect(Object.keys(errorsOf(form({ [field]: "0x8" })))).toEqual([field]);
+    },
+  );
+
   it("Given width 64, When the parameters of CRC-64/XZ are set, Then all 64 bits of each value are kept", () => {
     const r = parseConfig(
       form({ width: "64", poly: "0x42F0E1EBA9EA3693", init: "0xFFFFFFFFFFFFFFFF", xorout: "0xFFFFFFFFFFFFFFFF" }),
