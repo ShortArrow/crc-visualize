@@ -188,6 +188,14 @@ describe("editBreakpoint", () => {
     expect(editBreakpoint(list, "xor", { hit: undefined })[0]).toEqual(xorLine);
   });
 
+  it("Given a hit count of 2 on xor, When disabling xor, Then it keeps the hit count", () => {
+    expect(editBreakpoint(list, "xor", { enabled: false })[0]).toEqual({ ...xorLine, hit: 2, enabled: false });
+  });
+
+  it("Given a hit count of 2 on xor, When setting the hit count to 3, Then xor hits the 3rd time", () => {
+    expect(editBreakpoint(list, "xor", { hit: 3 })[0]).toEqual({ ...xorLine, hit: 3 });
+  });
+
   it("Given 2 breakpoints, When removing xor, Then only byte0 is left", () => {
     expect(editBreakpoint(list, "xor", "remove")).toEqual([list[1]]);
   });
