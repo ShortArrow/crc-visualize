@@ -13,9 +13,10 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   fr: "Français",
 };
 
+/** Whether x is exactly one of the supported locale codes. */
 export const isLocale = (x: unknown): x is Locale => LOCALES.includes(x as Locale);
 
-/** The first language whose code matches, scanning the browser's preferred languages preferred from the front. English if none matches. */
+/** The first language whose code matches, scanning the browser's preferred languages from the front. English if none matches. */
 export function pickLocale(preferred: readonly string[]): Locale {
   return preferred.map((tag) => tag.split("-")[0]!.toLowerCase()).find(isLocale) ?? "en";
 }
