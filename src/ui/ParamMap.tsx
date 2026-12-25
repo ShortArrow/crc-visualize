@@ -34,7 +34,7 @@ const CALLOUTS: Record<ParamName, Readonly<{ label: Point; from?: Point }>> = {
 
 /**
  * Diagram of parameter name aliases. Draws callout lines from parts of a fixed LFSR (width 3, poly 0x3) labelled with parameter names.
- * Hovering a parameter name highlights where it takes effect and shows a card with its Japanese name and aliases; selecting it moves to that row of the table.
+ * Hovering a parameter name highlights where it takes effect and shows a card with its name and aliases in the display language; selecting it moves to that row of the table.
  */
 export function ParamMap() {
   const [hovered, setHovered] = useState<ParamName | undefined>(undefined);
