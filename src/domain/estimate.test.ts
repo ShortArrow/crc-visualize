@@ -21,6 +21,10 @@ describe("estimate", () => {
     expect(parseData("hex", "zz")).toBeUndefined();
   });
 
+  it("Given hex written in upper case, When data is parsed, Then it is read like lower case", () => {
+    expect(parseData("hex", "AB cD")).toEqual([0xab, 0xcd]);
+  });
+
   it("Given a CRC text, When parsed for width 16, Then hex with or without 0x is read, and values not fitting 16 bits are rejected", () => {
     expect(parseCrc("0x4B37", 16)).toBe(0x4b37n);
     expect(parseCrc("4b37", 16)).toBe(0x4b37n);
@@ -59,6 +63,19 @@ describe("estimate", () => {
     const p = params("CRC-8/SMBUS");
     const result = bruteForce([sample(p, "ab"), sample(p, "cd"), sample(p, "xyz")], 8);
     expect(result.candidates).toContainEqual({ params: p, initKnown: true });
+  });
+
+  it("Given two identical pairs, When brute-forced at width 8, Then every odd poly with each reflection is a candidate and no even poly is", () => {
+    const same: Sample = { data: [1], crc: 5n };
+    const { candidates } = bruteForce([same, same], 8);
+    expect(candidates).toHaveLength(128 * 4);
+    expect(candidates.every((c) => (c.params.poly & 1n) === 1n)).toBe(true);
+  });
+
+  it("Given a pair whose data is empty and whose CRC is 0, When the 8-bit presets are searched, Then only presets of width 8 are returned", () => {
+    const found = catalogueMatches([{ data: [], crc: 0n }], 8);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.every((p) => p.params.width === 8)).toBe(true);
   });
 
   it("Given pairs that all differ in length, When brute-forced, Then it needs a same-length pair", () => {
