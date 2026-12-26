@@ -132,6 +132,16 @@ describe("play steps", () => {
     ]);
   });
 
+  it("Given a right-shift table, When the steps of using it are made, Then there is no output reflection step", () => {
+    expect(useSteps(params("CRC-16/KERMIT"), text("1"))!.slice(-2)).toEqual([{ kind: "xorOut" }, { kind: "done" }]);
+    expect(useSteps(params("CRC-16/KERMIT"), text("1"))!.some((s) => s.kind === "reflectOut")).toBe(false);
+  });
+
+  it("Given a left-shift table with refin only, When 123456789 is computed a byte at a time, Then it equals the bit-at-a-time CRC", () => {
+    const p = { ...params("CRC-16/XMODEM"), refin: true };
+    expect(tableRun(p, text("123456789"))!.result).toBe(crcOf(p, text("123456789")));
+  });
+
   it("Given an input that is not whole bytes, When the steps of using the table are made, Then there are none", () => {
     expect(useSteps(params("CRC-3/GSM"), [1, 0, 1])).toBeUndefined();
   });
