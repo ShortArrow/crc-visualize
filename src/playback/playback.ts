@@ -4,7 +4,7 @@ export const SLOW_MS = 900;
 export const FAST_MS = 120;
 export const STEADY_MS = 600;
 /** Maximum number of clocks kept slow in auto mode. */
-export const MAX_SLOW_CLOCKS = 6;
+const MAX_SLOW_CLOCKS = 6;
 
 /** auto: slow at the start and during post-processing, fast otherwise. steady: constant speed. */
 export type SpeedMode = "auto" | "steady";

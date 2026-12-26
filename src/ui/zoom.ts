@@ -1,5 +1,5 @@
 /** The screen size (CSS px) the pages are laid out for. */
-export const REFERENCE_SCREEN = { width: 1600, height: 1000 } as const;
+const REFERENCE_SCREEN = { width: 1600, height: 1000 } as const;
 
 /**
  * The zoom of the whole app on a width × height (CSS px) screen: 1 up to REFERENCE_SCREEN, and beyond it in both directions as much
