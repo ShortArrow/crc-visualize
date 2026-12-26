@@ -1,5 +1,13 @@
 import { CRC_FIELDS } from "./domain/frames";
-import { BASE_FIELDS, type BaseField, type ConfigForm } from "./domain/parse";
+import {
+  BASE_FIELDS,
+  isIndexText,
+  isInputReadable,
+  parseValueBelow,
+  parseWidth,
+  type BaseField,
+  type ConfigForm,
+} from "./domain/parse";
 import { ELEMENT_IDS, type Base } from "./domain/paste";
 import type { InputMode } from "./domain/presets";
 import { isLocale, type Locale } from "./i18n/locale";
@@ -73,11 +81,33 @@ function restoreForm(v: unknown, d: ConfigForm): ConfigForm {
   };
 }
 
+/**
+ * form with every text item that cannot be read replaced by its default, as spec chapter 6 says of the kept settings. poly, init and
+ * xorout are read against the width the form ends up with, in the bases it holds.
+ */
+function readableItems(form: ConfigForm, d: ConfigForm): ConfigForm {
+  const width = parseWidth(form.width).ok ? form.width : d.width;
+  const bits = parseWidth(width);
+  const fits = (text: string, field: BaseField, allowZero: boolean) =>
+    bits.ok && parseValueBelow(text, form.bases[field], bits.value, allowZero).ok;
+  return {
+    ...form,
+    width,
+    poly: fits(form.poly, "poly", false) ? form.poly : d.poly,
+    init: fits(form.init, "init", true) ? form.init : d.init,
+    xorout: fits(form.xorout, "xorout", true) ? form.xorout : d.xorout,
+    input: isInputReadable(form) ? form.input : d.input,
+    from: isIndexText(form.from) ? form.from : d.from,
+    to: isIndexText(form.to) ? form.to : d.to,
+    frame: isIndexText(form.frame) ? form.frame : d.frame,
+  };
+}
+
 /** Breakpoints of unknown shape, kept only where they read back the same through the bp parameter. */
 const restoreBreakpoints = (v: unknown, d: readonly Breakpoint[]): readonly Breakpoint[] =>
   Array.isArray(v) && v.every(isRecord) ? breakpointsFromParam(breakpointsToParam(v as Breakpoint[])) : d;
 
-/** Restores settings from the stored string raw; unreadable items and items with the wrong shape or range take the defaults value. */
+/** Restores settings from the stored string raw; unreadable items and items with the wrong shape or range, or text that cannot be read, take the defaults value. */
 export function restoreSettings(raw: string | null, defaults: Settings): Settings {
   let parsed: unknown;
   try {
@@ -85,7 +115,8 @@ export function restoreSettings(raw: string | null, defaults: Settings): Setting
   } catch {
     parsed = undefined;
   }
-  return validate(parsed, defaults);
+  const settings = validate(parsed, defaults);
+  return { ...settings, form: readableItems(settings.form, defaults.form) };
 }
 
 /** Validates a value v of unknown shape as settings; invalid items take the defaults value. */

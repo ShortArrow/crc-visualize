@@ -29,7 +29,7 @@ const defaults: Settings = {
 const saved: Settings = {
   form: {
     width: "16",
-    poly: "0x8005",
+    poly: "1021",
     init: "0x0",
     refin: true,
     refout: true,
@@ -108,6 +108,81 @@ describe("restoreSettings", () => {
       locale: defaults.locale,
       breakpoints: defaults.breakpoints,
     });
+  });
+});
+
+type FormItem = keyof Settings["form"];
+
+/** Stored form items whose text is well-typed but cannot be read: spec chapter 6 resets such an item to its own default. */
+const HEX_POLY = { ...saved.form.bases, poly: 16 } as const;
+
+const UNREADABLE: readonly (readonly [string, FormItem, Partial<Settings["form"]>])[] = [
+  ["width 0", "width", { width: "0" }],
+  ["width above 64", "width", { width: "65" }],
+  ["width that is not a number", "width", { width: "abc" }],
+  ["width that is empty", "width", { width: "" }],
+  ["width that is not whole", "width", { width: "3.5" }],
+  ["width that is negative", "width", { width: "-1" }],
+  ["poly that is zero", "poly", { poly: "0x0", bases: HEX_POLY }],
+  ["poly that is malformed hex", "poly", { poly: "0xZZ", bases: HEX_POLY }],
+  ["poly that is empty", "poly", { poly: "", bases: HEX_POLY }],
+  ["poly that does not fit the width", "poly", { poly: "0x10000", bases: HEX_POLY }],
+  ["init that is malformed hex", "init", { init: "0xZZ" }],
+  ["init that is empty", "init", { init: "" }],
+  ["init that does not fit the width", "init", { init: "0x10000" }],
+  ["xorout that is malformed hex", "xorout", { xorout: "0xZZ" }],
+  ["xorout that is empty", "xorout", { xorout: "" }],
+  ["xorout that does not fit the width", "xorout", { xorout: "0x10000" }],
+  ["bits input with a character other than 0 and 1", "input", { inputMode: "bits", input: "1012" }],
+  ["bits input longer than 256 bits", "input", { inputMode: "bits", input: "1".repeat(257) }],
+  ["text input longer than 256 bits", "input", { inputMode: "text", input: "a".repeat(33) }],
+  ["hex input that is malformed", "input", { inputMode: "hex", input: "xyz" }],
+  ["hex input of more than 64 frames", "input", { inputMode: "hex", input: "00\n".repeat(65) }],
+  ["hex input with a frame of more than 256 bytes", "input", { inputMode: "hex", input: "00 ".repeat(257) }],
+  ["from that is not a number", "from", { from: "abc" }],
+  ["from that is negative", "from", { from: "-1" }],
+  ["from that is not whole", "from", { from: "1.5" }],
+  ["to that is not a number", "to", { to: "abc" }],
+  ["to that is negative", "to", { to: "-1" }],
+  ["frame that is not a number", "frame", { frame: "abc" }],
+  ["frame that is negative", "frame", { frame: "-1" }],
+];
+
+describe("restoreSettings of text items", () => {
+  const restoreForm = (patch: Partial<Settings["form"]>) =>
+    restoreSettings(JSON.stringify({ ...saved, form: { ...saved.form, ...patch } }), defaults).form;
+
+  it.each(UNREADABLE)(
+    "Given a stored %s, When restored, Then only that item falls back to its default",
+    (_label, item, patch) => {
+      const form = restoreForm(patch);
+
+      expect(form[item]).toBe(defaults.form[item]);
+      for (const other of Object.keys(patch) as FormItem[]) {
+        if (other !== item) expect(form[other]).toEqual(patch[other]);
+      }
+      for (const kept of ["refin", "refout", "crcField", "element"] as const) expect(form[kept]).toEqual(saved.form[kept]);
+    },
+  );
+
+  it("Given a stored width that cannot be read, When restored, Then poly, init and xorout are checked against the default width", () => {
+    const form = restoreForm({ width: "abc", poly: "1", init: "0x7", xorout: "0x8" });
+
+    expect([form.width, form.poly, form.init, form.xorout]).toEqual(["3", "1", "0x7", defaults.form.xorout]);
+  });
+
+  it.each<[string, Partial<Settings["form"]>]>([
+    ["the largest width", { width: "64" }],
+    ["values that fill the width", { init: "0xFFFF", xorout: "0xFFFF" }],
+    ["empty bits input", { inputMode: "bits", input: "" }],
+    ["bits input with blanks", { inputMode: "bits", input: "1010 0101" }],
+    ["bits input of exactly 256 bits", { inputMode: "bits", input: "1".repeat(256) }],
+    ["hex input of exactly 64 frames", { inputMode: "hex", input: "00\n".repeat(64) }],
+    ["empty range ends", { from: "", to: "" }],
+    ["a range of byte numbers", { from: "0", to: "3" }],
+    ["a frame number", { frame: "0" }],
+  ])("Given stored %s that can be read, When restored, Then they are kept", (_label, patch) => {
+    expect(restoreForm(patch)).toEqual({ ...saved.form, ...patch });
   });
 });
 
