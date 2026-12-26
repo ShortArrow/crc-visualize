@@ -84,6 +84,15 @@ describe("check", () => {
     expect(recheck(p, received, 72)).toEqual({ computed: 0x2189n, received: 0x2189n, ok: true });
   });
 
+  it("Given CRC-16/XMODEM whose residue is 0, When an intact and a corrupted sequence are run through whole, Then the value is compared with 0", () => {
+    const p = params("CRC-16/XMODEM");
+    const sent = frame(p, text("123456789"));
+    expect(wholeCheck(p, sent)).toEqual({ value: 0n, residue: 0n, ok: true });
+    const corrupted = wholeCheck(p, flip(sent, 0));
+    expect(corrupted?.residue).toBe(0n);
+    expect(corrupted?.ok).toBe(false);
+  });
+
   it("Given parameters where refin and refout differ, When the whole codeword is run through, Then it does not apply", () => {
     const p = { ...params("CRC-16/KERMIT"), refout: false };
     expect(wholeCheck(p, frame(p, text("1")))).toBeUndefined();
