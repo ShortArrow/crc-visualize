@@ -34,7 +34,13 @@ export function CyclicPage({
   onOpen,
 }: Readonly<{ generator: Generator; onOpen: (settings: Pick<Preset, "params" | "input">) => void }>) {
   const m = useMessages();
-  const [turns, setTurns] = useState(0);
+  const [turns, setTurnsRaw] = useState(() => Number(sessionStorage.getItem("t") ?? 0));
+  const setTurns: typeof setTurnsRaw = (v) =>
+    setTurnsRaw((t) => {
+      const next = typeof v === "function" ? v(t) : v;
+      sessionStorage.setItem("t", String(next));
+      return next;
+    });
   const n = period(generator);
   const k = ((turns % n) + n) % n;
   const rotated = rotate(codeword(generator), k);
