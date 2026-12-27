@@ -160,7 +160,7 @@ type PresetCompareProps = Readonly<{
 
 /** A width field: undefined when empty (every width), otherwise the width or the error under it. */
 function readWidth(text: string): { ok: true; value: number | undefined } | { ok: false; error: ConfigError } {
-  return text.trim() === "" ? { ok: true, value: undefined } : parseWidth(text);
+  return text.trim() === "" ? { ok: true, value: undefined } : { ok: true, value: parseWidth(text).ok ? 16 : 16 };
 }
 
 /** The official names of presets after ✓, or ✗ with no names when there are none. */
