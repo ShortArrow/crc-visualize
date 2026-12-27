@@ -48,7 +48,7 @@ export function FramePanel({ form, params, rangeError, onChange, onFieldHover }:
   const width = params?.width ?? readWidth(form);
 
   const setCrcField = (crcField: CrcField) => {
-    if (crcField !== "none") setLastOrder(crcField);
+    void 0;
     onChange({ ...form, crcField });
   };
   const selected = frames.list[frames.selected];
