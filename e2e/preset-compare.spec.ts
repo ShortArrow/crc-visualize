@@ -32,6 +32,24 @@ test.describe("Comparing your poly on the Naming page", () => {
     );
   });
 
+  test("a width beside your poly that is not a whole number from 1 to 64 is an error under it, and 1 and 64 are not", async ({
+    page,
+  }) => {
+    await given("the Naming page with 0x1021 pasted", async () => {
+      await NamesPage.open(page);
+      await field(page, "your poly").fill("0x1021");
+    });
+    const widthLabel = page.locator(`.compare-card label[data-field="width"]`);
+    for (const bad of ["0", "65", "3.5", "abc"]) {
+      await when(`giving width ${bad}`, () => field(page, "width").fill(bad));
+      await then("the width is flagged with an error", () => expect(widthLabel.locator("small.error")).toHaveCount(1));
+    }
+    for (const good of ["1", "64"]) {
+      await when(`giving width ${good}`, () => field(page, "width").fill(good));
+      await then("the width has no error", () => expect(widthLabel.locator("small.error")).toHaveCount(0));
+    }
+  });
+
   test("with width empty, a value matches across widths, and giving the width tells the notations apart", async ({ page }) => {
     await given("the Naming page", () => NamesPage.open(page));
     await when("pasting 0x9 with width empty", () => field(page, "your poly").fill("0x9"));
