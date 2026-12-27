@@ -43,6 +43,7 @@ test.describe("Keeping and sharing settings", () => {
       );
     const v = await given("the saved width is the text 99, which cannot be read", async () => {
       const v = await Visualizer.open(page);
+      await v.settings.rate().selectOption("4");
       await page.evaluate(() => {
         const saved = JSON.parse(localStorage.getItem("crc-visualize:settings:v1")!) as { form: { width: string } };
         saved.form.width = "99";
@@ -55,7 +56,7 @@ test.describe("Keeping and sharing settings", () => {
       await expect(v.counter).toHaveText(new RegExp(`^1 / ${TUTORIAL_STEPS}`));
       expect(await storedWidth()).toBe("99");
     });
-    await when("a setting changes", () => v.settings.rate().selectOption("4"));
+    await when("a setting changes", () => v.settings.loop().click());
     await then("the text 99 is gone from storage", async () => {
       expect(await storedWidth()).toBe("3");
     });
