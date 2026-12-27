@@ -90,10 +90,11 @@ function Screen({ restored, locale, onLocale }: ScreenProps) {
   const [compare, setCompare] = useState<CompareForm>(EMPTY_COMPARE);
   const [pageCompare, setPageCompare] = useState<PageCompare>(EMPTY_PAGE_COMPARE);
   const [estimateCount, setEstimateCount] = useState<number | undefined>(undefined);
-  useEffect(
-    () => persistSettings({ form, speedMode, rate, loop, codeLang, locale, breakpoints }),
-    [form, speedMode, rate, loop, codeLang, locale, breakpoints],
-  );
+  const opened = useRef(true);
+  useEffect(() => {
+    persistSettings({ form, speedMode, rate, loop, codeLang, locale, breakpoints }, !opened.current);
+    opened.current = false;
+  }, [form, speedMode, rate, loop, codeLang, locale, breakpoints]);
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);

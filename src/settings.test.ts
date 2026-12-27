@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { restoreSettings, settingsFromQuery, settingsToQuery, type Settings } from "./settings";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { persistSettings, restoreSettings, settingsFromQuery, settingsToQuery, type Settings } from "./settings";
 
 const defaults: Settings = {
   form: {
@@ -254,5 +254,36 @@ describe("settingsToQuery / settingsFromQuery", () => {
         saved,
       ),
     ).toEqual(saved);
+  });
+});
+
+describe("persistSettings", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const spies = () => {
+    const setItem = vi.fn();
+    const replaceState = vi.fn();
+    vi.stubGlobal("localStorage", { setItem });
+    vi.stubGlobal("history", { state: null, replaceState });
+    vi.stubGlobal("location", { pathname: "/", hash: "" });
+    return { setItem, replaceState };
+  };
+
+  it("Given settings, When persisted, Then both the stored value and the URL are written", () => {
+    const { setItem, replaceState } = spies();
+
+    persistSettings(saved);
+
+    expect(setItem).toHaveBeenCalledOnce();
+    expect(replaceState).toHaveBeenCalledOnce();
+  });
+
+  it("Given settings, When persisted without storing, Then only the URL is written and the stored value stays", () => {
+    const { setItem, replaceState } = spies();
+
+    persistSettings(saved, false);
+
+    expect(setItem).not.toHaveBeenCalled();
+    expect(replaceState).toHaveBeenCalledOnce();
   });
 });

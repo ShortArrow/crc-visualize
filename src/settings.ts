@@ -208,8 +208,11 @@ export function initialSettings(defaults: Settings): Settings {
   return settingsFromQuery(location.search, loadSettings(defaults));
 }
 
-/** Saves settings to localStorage and rewrites the URL query without adding a history entry. */
-export function persistSettings(settings: Settings): void {
-  saveSettings(settings);
+/**
+ * Saves settings to localStorage (unless toStorage is false) and rewrites the URL query without adding a history entry. The app passes
+ * false when it opens, so that stored text it could not read stays in storage until the user changes something.
+ */
+export function persistSettings(settings: Settings, toStorage = true): void {
+  if (toStorage) saveSettings(settings);
   history.replaceState(history.state, "", `${location.pathname}?${settingsToQuery(settings)}${location.hash}`);
 }
