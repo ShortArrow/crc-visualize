@@ -81,15 +81,19 @@ function restoreForm(v: unknown, d: ConfigForm): ConfigForm {
   };
 }
 
+/** The widest CRC width the app reads; see parseWidth. */
+const MAX_WIDTH = 64;
+
 /**
  * form with every text item that cannot be read replaced by its default, as spec chapter 6 says of the kept settings. poly, init and
- * xorout are read against the width the form ends up with, in the bases it holds.
+ * xorout are read in the bases the form holds, against the stored width; when that width itself cannot be read they are read against
+ * the widest width, so that a damaged width does not take values that were good with it.
  */
 function readableItems(form: ConfigForm, d: ConfigForm): ConfigForm {
   const width = parseWidth(form.width).ok ? form.width : d.width;
-  const bits = parseWidth(width);
+  const limit = parseWidth(form.width);
   const fits = (text: string, field: BaseField, allowZero: boolean) =>
-    bits.ok && parseValueBelow(text, form.bases[field], bits.value, allowZero).ok;
+    parseValueBelow(text, form.bases[field], limit.ok ? limit.value : MAX_WIDTH, allowZero).ok;
   return {
     ...form,
     width,

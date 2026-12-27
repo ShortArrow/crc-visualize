@@ -165,10 +165,28 @@ describe("restoreSettings of text items", () => {
     },
   );
 
-  it("Given a stored width that cannot be read, When restored, Then poly, init and xorout are checked against the default width", () => {
-    const form = restoreForm({ width: "abc", poly: "1", init: "0x7", xorout: "0x8" });
+  it("Given a stored width that cannot be read, When restored, Then poly, init and xorout that read on their own are kept", () => {
+    const form = restoreForm({ width: "abc", poly: "0x8005", init: "0xFFFF", xorout: "0x1", bases: HEX_POLY });
 
-    expect([form.width, form.poly, form.init, form.xorout]).toEqual(["3", "1", "0x7", defaults.form.xorout]);
+    expect([form.width, form.poly, form.init, form.xorout]).toEqual([defaults.form.width, "0x8005", "0xFFFF", "0x1"]);
+  });
+
+  it("Given a stored width that cannot be read, When poly cannot be read in any width, Then only that item is reset", () => {
+    const form = restoreForm({ width: "abc", poly: "0xZZ", init: "0x7", bases: HEX_POLY });
+
+    expect([form.width, form.poly, form.init]).toEqual([defaults.form.width, defaults.form.poly, "0x7"]);
+  });
+
+  it("Given init stored in base 10 and poly and xorout in base 16, When restored, Then each is read in its own base", () => {
+    const patch = {
+      width: "8",
+      poly: "1D",
+      init: "255",
+      xorout: "FF",
+      bases: { ...saved.form.bases, poly: 16, init: 10, xorout: 16 },
+    } as const;
+
+    expect(restoreForm(patch)).toEqual({ ...saved.form, ...patch });
   });
 
   it.each<[string, Partial<Settings["form"]>]>([
