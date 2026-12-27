@@ -118,5 +118,11 @@ describe("the width of the estimation page", () => {
   it("Given no CRC and no width, or more than 16 digits, When read, Then it is 4 or at most 64", () => {
     expect(effectiveWidth("", [])).toBe(4);
     expect(effectiveWidth("", ["F".repeat(20)])).toBe(64);
+    expect(effectiveWidth("", ["F".repeat(16)])).toBe(64);
+    expect(effectiveWidth("", ["F".repeat(15)])).toBe(60);
+    expect(effectiveWidth("", ["F".repeat(17)])).toBe(64);
+    expect(effectiveWidth("", [""])).toBe(4);
+    expect(effectiveWidth("3.5", ["ABCD"])).toBe(16);
+    expect(effectiveWidth(" 8 ", ["ABCD"])).toBe(8);
   });
 });
