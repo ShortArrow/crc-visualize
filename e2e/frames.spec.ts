@@ -69,6 +69,21 @@ test.describe("Frames", () => {
     });
   });
 
+  test("checking the box again brings back the byte order that was chosen, not the one the page opened with", async ({
+    page,
+  }) => {
+    const v = await given("2 frames holding an LE CRC are open", () => Visualizer.open(page, TWO_FRAMES));
+    await when("choosing high byte first, then unchecking and checking the box", async () => {
+      await v.frames.order("be").check();
+      await v.frames.crcInInput().uncheck();
+      await v.frames.crcInInput().check();
+    });
+    await then("high byte first is chosen again and the URL says so", async () => {
+      await expect(v.frames.order("be")).toBeChecked();
+      await expect.poll(() => v.settings.query().get("crcField")).toBe("be");
+    });
+  });
+
   test("picking a frame visualizes it and puts it in the URL", async ({ page }) => {
     const v = await given("2 frames are open", () => Visualizer.open(page, TWO_FRAMES));
     await when("picking the 2nd frame", () => v.frames.pick(1).click());

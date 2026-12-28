@@ -4,6 +4,7 @@ import {
   bruteForce,
   catalogueByWidth,
   catalogueMatches,
+  effectiveWidth,
   parseCrc,
   parseData,
   type BruteForce,
@@ -31,14 +32,6 @@ const SHOWN_CANDIDATES = 20;
 
 const EMPTY_ROW: Row = { data: "", crc: "" };
 
-/** width typed in the field if valid (1 to 64), otherwise the number of digits of the longest CRC × 4 (at most 64). */
-function effectiveWidth(typed: string, rows: readonly Row[]): number {
-  const n = Number(typed);
-  if (/^\d+$/.test(typed.trim()) && n >= 1 && n <= 64) return n;
-  const digits = Math.max(1, ...rows.map((r) => r.crc.trim().replace(/^0x/i, "").length));
-  return Math.min(64, digits * 4);
-}
-
 type Props = Readonly<{
   onOpen: (params: CrcParams, input: Readonly<{ mode: DataFormat; text: string }>) => void;
   onCount: (count: number | undefined) => void;
@@ -62,7 +55,10 @@ export function EstimatePage({ onOpen, onCount }: Props) {
     const box = resultsCard.current?.getBoundingClientRect();
     if (box && (box.top < 0 || box.bottom > window.innerHeight)) resultsCard.current?.scrollIntoView({ block: "start" });
   }, [results]);
-  const w = effectiveWidth(width, rows);
+  const w = effectiveWidth(
+    width,
+    rows.map((r) => r.crc),
+  );
   const edit = (i: number, row: Row) => setRows(rows.map((r, j) => (j === i ? row : r)));
 
   const search = () => {
