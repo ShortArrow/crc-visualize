@@ -171,6 +171,13 @@ describe("restoreSettings of text items", () => {
     expect([form.width, form.poly, form.init, form.xorout]).toEqual([defaults.form.width, "0x8005", "0xFFFF", "0x1"]);
   });
 
+  it("Given a stored init and xorout of zero and defaults that are not zero, When restored, Then zero is kept as it reads", () => {
+    const other = { ...defaults, form: { ...defaults.form, init: "0x5", xorout: "0x5" } };
+    const form = restoreSettings(JSON.stringify({ ...saved, form: { ...saved.form, init: "0x0", xorout: "0x0" } }), other).form;
+
+    expect([form.init, form.xorout]).toEqual(["0x0", "0x0"]);
+  });
+
   it("Given a stored width that cannot be read, When poly cannot be read in any width, Then only that item is reset", () => {
     const form = restoreForm({ width: "abc", poly: "0xZZ", init: "0x7", bases: HEX_POLY });
 
