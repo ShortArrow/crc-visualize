@@ -644,7 +644,7 @@ For `your check` on the Narrow down page, hints 1 to 5 are tried only when no pr
 
 Hints are shown only when `width` is 8 or more. With a smaller `width` a transformed value matches by chance too often (1 in 8 for a `width` of 3), so only the differing bits are shown.
 
-A `poly` entered with its x^width term (a value with bit `width` set and below 2^(`width`+1)) is an error that gives the value without that term.
+In the `poly` field of the settings, a value entered with its x^width term (a value with bit `width` set and below 2^(`width`+1)) is an error that gives the value without that term, written in the base of the field. The Naming and Narrow down pages take such a value as the notation that includes x^width, as above.
 
 ## 17. Terms and notation
 
