@@ -707,3 +707,4 @@ A CRC with `refin` and `refout` both true can be computed by a right-shift (LSB-
 - `width` above 64 bits (such as CRC-82) is not handled.
 - Output of debuggers and dump tools (gdb, hexdump, xxd, od and the like) is not read as it is. Addresses, the character column of a dump, comments, names such as `crc=`, integer-literal suffixes such as `u` and `UL`, and string literals are errors; the viewer deletes them before pasting.
 - A window 700 CSS px wide or wider, such as a tablet's, gets the PC layout with the adjustments in "Screen tiers" (chapter 7); no layout is set out for tablets alone.
+- With the app open in two tabs, each tab keeps what it shows, the stored settings are those of the tab that changed a setting last, and the tabs do not follow each other.
