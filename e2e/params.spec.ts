@@ -153,6 +153,19 @@ test.describe("Settings validation and notation", () => {
     });
   });
 
+  test("a poly typed with its x^width term shows an error that gives the value without it", async ({ page }) => {
+    const v = await given("CRC-16/KERMIT is selected", async () => {
+      const v = await Visualizer.open(page);
+      await v.settings.preset().selectOption("CRC-16/KERMIT");
+      return v;
+    });
+    await when("typing 0x11021, the polynomial with its x^16 term, into poly", () =>
+      v.settings.param("poly").locator("input").fill("0x11021"),
+    );
+    await then("poly shows an error that says the value without the term", async () => {
+      await expect(v.settings.error("poly")).toHaveText("16 ビットに収まる値にしてください。x^16 の項を除くと 0x1021 です");
+    });
+  });
   test("page text uses no ad-hoc abbreviations and no half-width parenthesis right after Japanese", async ({ page }) => {
     const v = await given("the page is open with the default settings", () => Visualizer.open(page));
     const visibleText = () =>
