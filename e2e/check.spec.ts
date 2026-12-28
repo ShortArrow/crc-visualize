@@ -45,6 +45,41 @@ test.describe("Check", () => {
     });
   });
 
+  test("changing the settings or the input on the Visualizer page removes the bits that were flipped", async ({ page }) => {
+    const v = await given("CRC-16/KERMIT is selected and the check page has a flipped message bit", async () => {
+      const v = await Visualizer.open(page);
+      await v.settings.preset().selectOption("CRC-16/KERMIT");
+      await v.workbench.pageLink("check").click();
+      const c = await CheckPage.shown(page);
+      await c.bit(3).click();
+      await expect(c.verdict("recheck")).toHaveAttribute("data-ok", "false");
+      return v;
+    });
+    await when("selecting another preset on the Visualizer page and coming back", async () => {
+      await v.workbench.pageLink("visualizer").click();
+      await v.settings.preset().selectOption("CRC-16/ARC");
+      await v.workbench.pageLink("check").click();
+    });
+    const c = await then("both ways find no error", async () => {
+      const c = await CheckPage.shown(page);
+      await expect(c.verdict("recheck")).toHaveAttribute("data-ok", "true");
+      await expect(c.verdict("whole")).toHaveAttribute("data-ok", "true");
+      return c;
+    });
+    await when("flipping a bit again, then changing the input on the Visualizer page and coming back", async () => {
+      await c.bit(3).click();
+      await expect(c.verdict("recheck")).toHaveAttribute("data-ok", "false");
+      await v.workbench.pageLink("visualizer").click();
+      await v.settings.field("input").fill("abcdef");
+      await v.workbench.pageLink("check").click();
+    });
+    await then("both ways find no error again", async () => {
+      const again = await CheckPage.shown(page);
+      await expect(again.verdict("recheck")).toHaveAttribute("data-ok", "true");
+      await expect(again.verdict("whole")).toHaveAttribute("data-ok", "true");
+    });
+  });
+
   test("when refin and refout differ, running the whole codeword through does not apply", async ({ page }) => {
     const c = await given("the page is open with settings where only refin is true", () =>
       CheckPage.open(page, "?width=16&poly=0x1021&init=0x0&refin=1&refout=0&xorout=0x0&inputMode=text&input=12"),

@@ -66,6 +66,21 @@ test.describe("Redundancy", () => {
     );
   });
 
+  test("changing the generator polynomial removes the error that was made", async ({ page }) => {
+    const r = await given("two bits of the received sequence are flipped for x³ + x + 1", async () => {
+      const r = await RedundancyPage.open(page);
+      await r.receivedBit(1).click();
+      await r.receivedBit(5).click();
+      await expect(r.verdict()).toHaveAttribute("data-verdict", "detected");
+      return r;
+    });
+    await when("selecting x⁴ + x³ + x² + x + 1 in the list", () => r.generator(4, "0xF").click());
+    await then("the received sequence is the sent codeword again, with no error", async () => {
+      await expect(r.verdict()).toHaveAttribute("data-verdict", "clean");
+      await expect(r.burstLength()).toHaveText("0");
+    });
+  });
+
   test("for a generator polynomial with many sequences, only the counts are shown, without a grid", async ({ page }) => {
     const r = await given("the redundancy page for x⁵ + x² + 1 is open", () =>
       RedundancyPage.open(page, "#redundancy/width=5/poly=0x5"),
