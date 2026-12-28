@@ -1,4 +1,4 @@
-**English**
+**English** | [日本語](behaviours.ja.md)
 
 # User behaviours
 
