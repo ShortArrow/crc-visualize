@@ -58,7 +58,7 @@ test.describe("Keeping and sharing settings", () => {
     });
     await when("a setting changes", () => v.settings.loop().click());
     await then("the text 99 is gone from storage", async () => {
-      expect(await storedWidth()).toBe("3");
+      await expect.poll(storedWidth).toBe("3");
     });
   });
 

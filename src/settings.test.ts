@@ -157,11 +157,7 @@ describe("restoreSettings of text items", () => {
     (_label, item, patch) => {
       const form = restoreForm(patch);
 
-      expect(form[item]).toBe(defaults.form[item]);
-      for (const other of Object.keys(patch) as FormItem[]) {
-        if (other !== item) expect(form[other]).toEqual(patch[other]);
-      }
-      for (const kept of ["refin", "refout", "crcField", "element"] as const) expect(form[kept]).toEqual(saved.form[kept]);
+      expect(form).toEqual({ ...saved.form, ...patch, [item]: defaults.form[item] });
     },
   );
 
@@ -176,6 +172,18 @@ describe("restoreSettings of text items", () => {
     const form = restoreSettings(JSON.stringify({ ...saved, form: { ...saved.form, init: "0x0", xorout: "0x0" } }), other).form;
 
     expect([form.init, form.xorout]).toEqual(["0x0", "0x0"]);
+  });
+
+  it("Given a stored width that cannot be read and poly and init in base 10, When restored, Then each is read in its own base", () => {
+    const form = restoreForm({
+      width: "abc",
+      poly: "32773",
+      init: "65535",
+      xorout: "FF",
+      bases: { ...saved.form.bases, poly: 10, init: 10, xorout: 16 },
+    });
+
+    expect([form.poly, form.init, form.xorout]).toEqual(["32773", "65535", "FF"]);
   });
 
   it("Given a stored width that cannot be read, When poly cannot be read in any width, Then only that item is reset", () => {
@@ -234,6 +242,12 @@ describe("settingsToQuery / settingsFromQuery", () => {
     const query = new URLSearchParams(settingsToQuery(defaults));
 
     expect([query.get("base"), query.get("element")]).toEqual(["", "8"]);
+  });
+
+  it("Given a query with a width and a poly that cannot be read, When read, Then the text is kept so the field can show its error", () => {
+    const form = settingsFromQuery("?width=99&poly=0xZZ", saved).form;
+
+    expect([form.width, form.poly]).toEqual(["99", "0xZZ"]);
   });
 
   it("Given saved bases and element, When a query with an empty base and element 8 is read, Then the query's bases and element win", () => {
