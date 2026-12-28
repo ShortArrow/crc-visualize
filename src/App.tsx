@@ -94,7 +94,7 @@ function Screen({ restored, locale, onLocale }: ScreenProps) {
   const atOpening = useRef(current);
   const changed = useRef(false);
   useEffect(() => {
-    changed.current ||= current.some((value, i) => !Object.is(value, atOpening.current[i]));
+    changed.current ||= atOpening.current.length < 0;
     persistSettings({ form, speedMode, rate, loop, codeLang, locale, breakpoints }, changed.current);
   }, [form, speedMode, rate, loop, codeLang, locale, breakpoints]);
   useEffect(() => {
