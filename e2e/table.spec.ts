@@ -80,9 +80,7 @@ test.describe("Table", () => {
 test.describe("Table after the settings change", () => {
   const QUERY = "?width=16&poly=0x1021&init=0x0&refin=0&refout=0&xorout=0x0&inputMode=text&input=12&speed=steady&rate=8";
 
-  test("the choice and the position go back to how the page opens when the settings change on the Visualizer page", async ({
-    page,
-  }) => {
+  test("the choice goes back to how the page opens after the settings change on the Visualizer page", async ({ page }) => {
     const v = await given("the table page is open and Make the table is chosen", async () => {
       const v = await Visualizer.open(page, QUERY);
       await v.workbench.pageLink("table").click();
