@@ -163,7 +163,9 @@ test.describe("Settings validation and notation", () => {
       v.settings.param("poly").locator("input").fill("0x11021"),
     );
     await then("poly shows an error that says the value without the term", async () => {
-      await expect(v.settings.error("poly")).toHaveText("16 ビットに収まる値にしてください。x^16 の項を除くと 0x1021 です");
+      await expect(v.settings.error("poly")).toHaveText(
+        "16 ビットに収まる値にしてください。x^16 の項を除くと 0x1021 です（1 行 1 列）",
+      );
     });
   });
   test("page text uses no ad-hoc abbreviations and no half-width parenthesis right after Japanese", async ({ page }) => {
