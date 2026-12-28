@@ -71,7 +71,7 @@ export function parsePoly(text: string, base: Base, width: number): Parsed<bigin
   const poly = parseValueBelow(text, base, width, false);
   if (poly.ok || poly.error.code !== "tooWide") return poly;
   const wider = readValue(text, base, width + 1);
-  if (!wider.ok) return poly;
+  if (!wider.ok || wider.value === 1n << BigInt(width)) return poly;
   return fail({ ...poly.error, withoutTerm: formatInBase(wider.value - (1n << BigInt(width)), base, width) });
 }
 
