@@ -115,6 +115,10 @@ describe("parseConfig", () => {
     });
   });
 
+  it("Given width 16, When poly is 2^width alone, Then the error gives no value without the term, since that would be 0", () => {
+    expect(errorsOf(form({ width: "16", poly: "0x10000" })).poly).toMatchObject({ code: "tooWide" });
+    expect(errorsOf(form({ width: "16", poly: "0x10000" })).poly).not.toHaveProperty("withoutTerm");
+  });
   it("Given width 16, When poly is 2^(width+1) or more, Then the error gives no value without the term", () => {
     expect(errorsOf(form({ width: "16", poly: "0x21021" })).poly).not.toHaveProperty("withoutTerm");
   });
