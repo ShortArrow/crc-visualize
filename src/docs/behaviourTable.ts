@@ -18,6 +18,7 @@ export type Table = readonly Row[];
 
 const PATH = /`((?:e2e|src)\/[^`]+\.tsx?)`/;
 const TOKEN = new RegExp(`${PATH.source}|"([^"]+)"`, "g");
+const BARE_PATH = /(?:e2e|src)\/[\w./-]+\.tsx?/g;
 
 /** Reads the citations of one Pinned cell, and what is wrong with the way they are written. */
 export function readCitations(cell: string): { citations: Citation[]; faults: string[] } {
@@ -29,6 +30,10 @@ export function readCitations(cell: string): { citations: Citation[]; faults: st
     else citations[citations.length - 1]!.names.push(m[2]!);
   }
   for (const c of citations) if (c.names.length === 0) faults.push(`${c.path} is cited without a test name`);
+  const outsideBackticks = cell.replace(/`[^`]*`/g, "");
+  for (const bare of outsideBackticks.match(BARE_PATH) ?? [])
+    faults.push(`${bare} is not in backticks, so it is not read as a citation`);
+  if (citations.length === 0 && !/^(none|なし)/.test(cell.trim())) faults.push("the cell cites no test and does not say none");
   return { citations, faults };
 }
 
@@ -52,7 +57,9 @@ export function readTable(markdown: string): Table {
     const isHeader = isSeparator(next);
     if (isSeparator(cells) || isHeader || cells.length < 5) return;
     const pinned = cells[3] ?? "";
-    rows.push({ line: i + 1, first: cells[0] ?? "", pinned, ...readCitations(pinned) });
+    const { citations, faults } = readCitations(pinned);
+    if (text.includes("\\|")) faults.push("the row holds an escaped pipe, which shifts the columns this check reads");
+    rows.push({ line: i + 1, first: cells[0] ?? "", pinned, citations, faults });
   });
   return rows;
 }

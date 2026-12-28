@@ -5,10 +5,11 @@ const docs = import.meta.glob("../../docs/behaviours*.md", { query: "?raw", impo
   string,
   string
 >;
-const files = import.meta.glob(["/e2e/**/*.ts", "/src/**/*.ts"], { query: "?raw", import: "default", eager: true }) as Record<
-  string,
-  string
->;
+const files = import.meta.glob(["/e2e/**/*.{ts,tsx}", "/src/**/*.{ts,tsx}"], {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
 const sources = Object.fromEntries(Object.entries(files).map(([path, text]) => [path.slice(1), text]));
 
 const english = readTable(docs["../../docs/behaviours.md"] ?? "");
@@ -27,6 +28,11 @@ describe("the behaviours tables in docs", () => {
   it("Given the English table, When it is read, Then it has rows and most of them cite tests", () => {
     expect(english.length).toBeGreaterThan(50);
     expect(english.filter((r) => r.citations.length > 0).length).toBeGreaterThan(50);
+  });
+
+  it("Given the Japanese table, When it is read, Then it has rows and most of them cite tests", () => {
+    expect(japanese.length).toBeGreaterThan(50);
+    expect(japanese.filter((r) => r.citations.length > 0).length).toBeGreaterThan(50);
   });
 
   it("Given the English table, When its citations are checked against the files, Then every cited file exists and every cited name is in a string of that file", () => {
@@ -54,6 +60,18 @@ describe("readCitations", () => {
 
   it("Given a cell that says none, When read, Then there are no citations and no faults", () => {
     expect(readCitations("none")).toEqual({ citations: [], faults: [] });
+  });
+
+  it("Given an empty cell, or a cell that cites nothing and does not say none, When read, Then each is a fault", () => {
+    expect(readCitations("").faults).toHaveLength(1);
+    expect(readCitations("a test somewhere").faults).toEqual(["the cell cites no test and does not say none"]);
+    expect(readCitations("なし").faults).toEqual([]);
+  });
+
+  it("Given a path outside backticks, When read, Then it is a fault, since it would not be read as a citation", () => {
+    expect(readCitations('`src/a.test.ts` "x" e2e/b.spec.ts "y"').faults).toEqual([
+      "e2e/b.spec.ts is not in backticks, so it is not read as a citation",
+    ]);
   });
 
   it("Given a path with no name, or a name with no path, When read, Then each is a fault", () => {
@@ -96,6 +114,16 @@ describe("problemsWithCitations", () => {
   it("Given a name that appears only in a comment, When checked, Then it is not found", () => {
     const commented = { "src/a.test.ts": '// When used\nit("another", () => {});' };
     expect(problemsWithCitations(table('`src/a.test.ts` "When used"'), commented, "t")).toHaveLength(1);
+  });
+});
+
+describe("readTable", () => {
+  it("Given a row with an escaped pipe, When read, Then the row has a fault, since the columns would shift", () => {
+    const rows = readTable(
+      ["| a | b | c | d | e |", "| - | - | - | - | - |", '| a \| b | c | d | `src/a.test.ts` "x" | e |'].join("\n"),
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.faults).toContain("the row holds an escaped pipe, which shifts the columns this check reads");
   });
 });
 
