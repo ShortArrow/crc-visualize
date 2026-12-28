@@ -46,6 +46,11 @@ export class RedundancyPage {
     return this.root.locator(`.crc-strip .strip-cell${kind ? `.${kind}` : ""}`);
   }
 
+  /** The entry for width and poly (such as "0xF") in the sidebar's list of generator polynomials. */
+  generator(width: number, poly: string): Locator {
+    return this.page.locator(`.sidebar .generator-list a[data-generator="${width}/${poly}"]`);
+  }
+
   /** The i-th (0-based, highest degree first) bit of the received sequence. Selecting it flips it. */
   receivedBit(i: number): Locator {
     return this.root.locator(`.received-row .bit-cell[data-index="${i}"]`);

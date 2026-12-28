@@ -77,6 +77,44 @@ test.describe("Table", () => {
   });
 });
 
+test.describe("Table after the settings change", () => {
+  const QUERY = "?width=16&poly=0x1021&init=0x0&refin=0&refout=0&xorout=0x0&inputMode=text&input=12&speed=steady&rate=8";
+
+  test("the choice and the position go back to how the page opens when the settings change on the Visualizer page", async ({
+    page,
+  }) => {
+    const v = await given("the table page is open and Make the table is chosen", async () => {
+      const v = await Visualizer.open(page, QUERY);
+      await v.workbench.pageLink("table").click();
+      const t = await TablePage.shown(page);
+      await t.mode("table").click();
+      await expect(t.counter).toHaveText("256 / 256");
+      return v;
+    });
+    await when("selecting another preset on the Visualizer page and coming back", async () => {
+      await v.workbench.pageLink("visualizer").click();
+      await v.settings.preset().selectOption("CRC-16/ARC");
+      await v.workbench.pageLink("table").click();
+    });
+    await then("the page opens as it does: using the table is chosen", async () => {
+      const t = await TablePage.shown(page);
+      await expect(t.mode("use")).toHaveAttribute("aria-pressed", "true");
+      await expect(t.mode("table")).toHaveAttribute("aria-pressed", "false");
+    });
+  });
+
+  test("settings that are invalid show only that fact", async ({ page }) => {
+    await given("the table page is open with a width out of range", async () => {
+      await page.goto(`/${"?width=99&poly=0x1021&init=0x0&refin=0&refout=0&xorout=0x0&inputMode=text&input=12"}#table`);
+    });
+    await then("the page says the settings are invalid and shows no table", async () => {
+      await expect(page.locator(".invalid-config")).toBeVisible();
+      await expect(page.locator(".play-mode")).toHaveCount(0);
+      await expect(page.locator(".table-page .compare-card")).toHaveCount(0);
+    });
+  });
+});
+
 test.describe("Table playback", () => {
   /** CRC-16/XMODEM fed 2 bytes, "12": using the table takes 6 steps for the bytes, then xorOut and done. */
   const TWO_BYTES = "?width=16&poly=0x1021&init=0x0&refin=0&refout=0&xorout=0x0&inputMode=text&input=12&speed=steady&rate=8";
