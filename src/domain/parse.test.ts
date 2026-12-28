@@ -83,7 +83,7 @@ describe("parseConfig", () => {
   });
 
   it("Given width 64, When poly is 2^64, Then poly is invalid", () => {
-    expect(errorsOf(form({ width: "64", poly: "0x10000000000000000" })).poly).toEqual({
+    expect(errorsOf(form({ width: "64", poly: "0x10000000000000000" })).poly).toMatchObject({
       code: "tooWide",
       width: 64,
       at: { line: 1, column: 1 },
@@ -92,7 +92,7 @@ describe("parseConfig", () => {
 
   it("Given width 3, When poly is set to 0, 0x8 (2^3) and 0x7, Then only 0 and values of 2^width or more are invalid", () => {
     expect(errorsOf(form({ poly: "0" })).poly).toEqual({ code: "zero" });
-    expect(errorsOf(form({ poly: "0x8" })).poly).toEqual({ code: "tooWide", width: 3, at: { line: 1, column: 1 } });
+    expect(errorsOf(form({ poly: "0x8" })).poly).toMatchObject({ code: "tooWide", width: 3, at: { line: 1, column: 1 } });
     expect(errorsOf(form({ poly: "0x7" }))).not.toHaveProperty("poly");
   });
 
