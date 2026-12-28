@@ -201,7 +201,7 @@ export function parseConfig(form: ConfigForm): ConfigResult {
     return { ok: false, errors: { width: width.error, ...errors } };
   }
 
-  const poly = parsePoly(form.poly, form.bases.poly, width.value);
+  const poly = parseValueBelow(form.poly, form.bases.poly, width.value, false);
   const init = parseValueBelow(form.init, form.bases.init, width.value, true);
   const xorout = parseValueBelow(form.xorout, form.bases.xorout, width.value, true);
   if (!poly.ok) errors.poly = poly.error;
