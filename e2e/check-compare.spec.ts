@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { given, test, then, when } from "./support/scenario";
 import { CheckPage } from "./support/checkPage";
+import { Visualizer } from "./support/visualizer";
 
 const jump = (page: Page) => page.locator(".check-page h2 button");
 
@@ -52,6 +53,26 @@ test.describe("Comparing your own values on the Check page", () => {
       const field = page.locator('.compare-card label[data-field="received"] input');
       await expect(field).toBeFocused();
       await expect(field).toBeInViewport({ ratio: 1 });
+    });
+  });
+
+  test("a pasted check stays when the settings change, and is compared again with the new settings", async ({ page }) => {
+    const v = await given("CRC-16/ARC is open on the Visualizer page", () => Visualizer.open(page, ARC));
+    const field = page.locator('.compare-card label[data-field="yourCheck"] input');
+    const result = page.locator(".compare-card .compare-result");
+    await when("pasting 0xBB3D on the Check page", async () => {
+      await v.workbench.pageLink("check").click();
+      await field.fill("0xBB3D");
+    });
+    await then("it is marked as matching", () => expect(result).toHaveAttribute("data-result", "ok"));
+    await when("selecting CRC-16/KERMIT on the Visualizer page and coming back", async () => {
+      await v.workbench.pageLink("visualizer").click();
+      await v.settings.preset().selectOption("CRC-16/KERMIT");
+      await v.workbench.pageLink("check").click();
+    });
+    await then("the pasted value is still there and no longer matches", async () => {
+      await expect(field).toHaveValue("0xBB3D");
+      await expect(result).toHaveAttribute("data-result", "ng");
     });
   });
 });
