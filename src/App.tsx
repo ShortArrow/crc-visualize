@@ -89,6 +89,7 @@ function Screen({ restored, locale, onLocale }: ScreenProps) {
   const [breakpoints, setBreakpoints] = useState<readonly Breakpoint[]>(restored.breakpoints);
   const [compare, setCompare] = useState<CompareForm>(EMPTY_COMPARE);
   const [pageCompare, setPageCompare] = useState<PageCompare>(EMPTY_PAGE_COMPARE);
+  useEffect(() => setPageCompare(EMPTY_PAGE_COMPARE), [form]);
   const [estimateCount, setEstimateCount] = useState<number | undefined>(undefined);
   const current = [form, speedMode, rate, loop, codeLang, locale, breakpoints];
   const atOpening = useRef(current);
@@ -174,7 +175,7 @@ function Screen({ restored, locale, onLocale }: ScreenProps) {
       page === "cyclic" ? (
         <CyclicPage key={key} generator={generator} onOpen={open} />
       ) : (
-        <RedundancyPage key={key} generator={generator} />
+        <RedundancyPage key="same" generator={generator} />
       ),
       <span>{generatorStatus(generator)}</span>,
     );

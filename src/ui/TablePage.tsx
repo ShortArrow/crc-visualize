@@ -76,11 +76,13 @@ export function TablePage({
       {config.ok ? (
         <TableMethod params={config.params} bits={config.bits} playback={playback} focus={focus} seekByte={logDiff} />
       ) : (
-        <p className="invalid-config">{m.settings.invalid}</p>
+        <p className="gone">{m.settings.invalid}</p>
       )}
     </div>
   );
 }
+
+let keptMode: PlayMode | undefined;
 
 /** The update formula for direction, with the shift amounts and mask of width written out. */
 function updateFormula(direction: TableDirection, width: number): string {
@@ -143,7 +145,11 @@ function TableMethod({ params, bits, playback, focus, seekByte }: MethodProps) {
   const direction = tableDirection(params);
   const table = useMemo(() => crcTable(params), [params]);
   const run = useMemo(() => tableRun(params, bits), [params, bits]);
-  const [mode, setMode] = useState<PlayMode>(run ? "use" : "table");
+  const [mode, setModeRaw] = useState<PlayMode>(keptMode ?? (run ? "use" : "table"));
+  const setMode = (next: PlayMode) => {
+    keptMode = next;
+    setModeRaw(next);
+  };
   const [made, setMade] = useState(0);
   const [startAt, setStartAt] = useState<number | undefined>(undefined);
   const steps = useMemo(() => stepsOf(mode, params, bits), [mode, params, bits]);

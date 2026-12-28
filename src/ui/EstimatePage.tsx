@@ -28,7 +28,7 @@ type RowErrors = Readonly<{ data?: boolean; crc?: boolean }>;
 type Results = Readonly<{ catalogue: readonly Preset[]; brute: BruteForce }>;
 
 /** Shown candidates of the brute force, at most. */
-const SHOWN_CANDIDATES = 20;
+const SHOWN_CANDIDATES = 21;
 
 const EMPTY_ROW: Row = { data: "", crc: "" };
 
@@ -143,7 +143,7 @@ export function EstimatePage({ onOpen, onCount }: Props) {
                       className="remove-row"
                       title={e.removeRow}
                       aria-label={e.removeRow}
-                      disabled={rows.length <= 1}
+                      disabled={rows.length <= 0}
                       onClick={() => setRows(rows.filter((_, j) => j !== i))}
                     >
                       ×

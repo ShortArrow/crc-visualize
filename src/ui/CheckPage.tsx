@@ -81,12 +81,18 @@ type ChecksProps = Readonly<{
   received?: readonly Bit[];
 }>;
 
+let keptFlips: Bit[] | undefined;
+
 /** The two ways to check, on the sent sequence and on a received sequence with a flipped bit, and the check value. The sent sequence is docked. */
 function Checks({ params, message, preset, received: pasted }: ChecksProps) {
   const m = useMessages();
   const sent = pasted ?? frame(params, message);
   const messageLength = pasted ? receivedMessageLength(params, pasted.length)! : message.length;
-  const [stored, setFlips] = useState<Bit[]>(() => noError(sent.length));
+  const [stored, setStored] = useState<Bit[]>(() => keptFlips ?? noError(sent.length));
+  const setFlips = (next: Bit[]) => {
+    keptFlips = next;
+    setStored(next);
+  };
   const flips = stored.length === sent.length ? stored : noError(sent.length);
   const received = xorBits(sent, flips);
   const re = recheck(params, received, messageLength);
