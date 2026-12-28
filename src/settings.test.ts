@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { restoreSettings, settingsFromQuery, settingsToQuery, type Settings } from "./settings";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { persistSettings, restoreSettings, settingsFromQuery, settingsToQuery, type Settings } from "./settings";
 
 const defaults: Settings = {
   form: {
@@ -29,7 +29,7 @@ const defaults: Settings = {
 const saved: Settings = {
   form: {
     width: "16",
-    poly: "0x8005",
+    poly: "1021",
     init: "0x0",
     refin: true,
     refout: true,
@@ -111,6 +111,114 @@ describe("restoreSettings", () => {
   });
 });
 
+type FormItem = keyof Settings["form"];
+
+/** Stored form items whose text is well-typed but cannot be read: spec chapter 6 resets such an item to its own default. */
+const HEX_POLY = { ...saved.form.bases, poly: 16 } as const;
+
+const UNREADABLE: readonly (readonly [string, FormItem, Partial<Settings["form"]>])[] = [
+  ["width 0", "width", { width: "0" }],
+  ["width above 64", "width", { width: "65" }],
+  ["width that is not a number", "width", { width: "abc" }],
+  ["width that is empty", "width", { width: "" }],
+  ["width that is not whole", "width", { width: "3.5" }],
+  ["width that is negative", "width", { width: "-1" }],
+  ["poly that is zero", "poly", { poly: "0x0", bases: HEX_POLY }],
+  ["poly that is malformed hex", "poly", { poly: "0xZZ", bases: HEX_POLY }],
+  ["poly that is empty", "poly", { poly: "", bases: HEX_POLY }],
+  ["poly that does not fit the width", "poly", { poly: "0x10000", bases: HEX_POLY }],
+  ["init that is malformed hex", "init", { init: "0xZZ" }],
+  ["init that is empty", "init", { init: "" }],
+  ["init that does not fit the width", "init", { init: "0x10000" }],
+  ["xorout that is malformed hex", "xorout", { xorout: "0xZZ" }],
+  ["xorout that is empty", "xorout", { xorout: "" }],
+  ["xorout that does not fit the width", "xorout", { xorout: "0x10000" }],
+  ["bits input with a character other than 0 and 1", "input", { inputMode: "bits", input: "1012" }],
+  ["bits input longer than 256 bits", "input", { inputMode: "bits", input: "1".repeat(257) }],
+  ["text input longer than 256 bits", "input", { inputMode: "text", input: "a".repeat(33) }],
+  ["hex input that is malformed", "input", { inputMode: "hex", input: "xyz" }],
+  ["hex input of more than 64 frames", "input", { inputMode: "hex", input: "00\n".repeat(65) }],
+  ["hex input with a frame of more than 256 bytes", "input", { inputMode: "hex", input: "00 ".repeat(257) }],
+  ["from that is not a number", "from", { from: "abc" }],
+  ["from that is negative", "from", { from: "-1" }],
+  ["from that is not whole", "from", { from: "1.5" }],
+  ["to that is not a number", "to", { to: "abc" }],
+  ["to that is negative", "to", { to: "-1" }],
+  ["frame that is not a number", "frame", { frame: "abc" }],
+  ["frame that is negative", "frame", { frame: "-1" }],
+];
+
+describe("restoreSettings of text items", () => {
+  const restoreForm = (patch: Partial<Settings["form"]>) =>
+    restoreSettings(JSON.stringify({ ...saved, form: { ...saved.form, ...patch } }), defaults).form;
+
+  it.each(UNREADABLE)(
+    "Given a stored %s, When restored, Then only that item falls back to its default",
+    (_label, item, patch) => {
+      const form = restoreForm(patch);
+
+      expect(form).toEqual({ ...saved.form, ...patch, [item]: defaults.form[item] });
+    },
+  );
+
+  it("Given a stored width that cannot be read, When restored, Then poly, init and xorout that read on their own are kept", () => {
+    const form = restoreForm({ width: "abc", poly: "0x8005", init: "0xFFFF", xorout: "0x1", bases: HEX_POLY });
+
+    expect([form.width, form.poly, form.init, form.xorout]).toEqual([defaults.form.width, "0x8005", "0xFFFF", "0x1"]);
+  });
+
+  it("Given a stored init and xorout of zero and defaults that are not zero, When restored, Then zero is kept as it reads", () => {
+    const other = { ...defaults, form: { ...defaults.form, init: "0x5", xorout: "0x5" } };
+    const form = restoreSettings(JSON.stringify({ ...saved, form: { ...saved.form, init: "0x0", xorout: "0x0" } }), other).form;
+
+    expect([form.init, form.xorout]).toEqual(["0x0", "0x0"]);
+  });
+
+  it("Given a stored width that cannot be read and poly and init in base 10, When restored, Then each is read in its own base", () => {
+    const form = restoreForm({
+      width: "abc",
+      poly: "32773",
+      init: "65535",
+      xorout: "FF",
+      bases: { ...saved.form.bases, poly: 10, init: 10, xorout: 16 },
+    });
+
+    expect([form.poly, form.init, form.xorout]).toEqual(["32773", "65535", "FF"]);
+  });
+
+  it("Given a stored width that cannot be read, When poly cannot be read in any width, Then only that item is reset", () => {
+    const form = restoreForm({ width: "abc", poly: "0xZZ", init: "0x7", bases: HEX_POLY });
+
+    expect([form.width, form.poly, form.init]).toEqual([defaults.form.width, defaults.form.poly, "0x7"]);
+  });
+
+  it("Given init stored in base 10 and poly and xorout in base 16, When restored, Then each is read in its own base", () => {
+    const patch = {
+      width: "8",
+      poly: "1D",
+      init: "255",
+      xorout: "FF",
+      bases: { ...saved.form.bases, poly: 16, init: 10, xorout: 16 },
+    } as const;
+
+    expect(restoreForm(patch)).toEqual({ ...saved.form, ...patch });
+  });
+
+  it.each<[string, Partial<Settings["form"]>]>([
+    ["the largest width", { width: "64" }],
+    ["values that fill the width", { init: "0xFFFF", xorout: "0xFFFF" }],
+    ["empty bits input", { inputMode: "bits", input: "" }],
+    ["bits input with blanks", { inputMode: "bits", input: "1010 0101" }],
+    ["bits input of exactly 256 bits", { inputMode: "bits", input: "1".repeat(256) }],
+    ["hex input of exactly 64 frames", { inputMode: "hex", input: "00\n".repeat(64) }],
+    ["empty range ends", { from: "", to: "" }],
+    ["a range of byte numbers", { from: "0", to: "3" }],
+    ["a frame number", { frame: "0" }],
+  ])("Given stored %s that can be read, When restored, Then they are kept", (_label, patch) => {
+    expect(restoreForm(patch)).toEqual({ ...saved.form, ...patch });
+  });
+});
+
 describe("settingsToQuery / settingsFromQuery", () => {
   it("Given settings, When written to a query and read back, Then the original settings result", () => {
     expect(settingsFromQuery(settingsToQuery(saved), defaults)).toEqual(saved);
@@ -134,6 +242,12 @@ describe("settingsToQuery / settingsFromQuery", () => {
     const query = new URLSearchParams(settingsToQuery(defaults));
 
     expect([query.get("base"), query.get("element")]).toEqual(["", "8"]);
+  });
+
+  it("Given a query with a width and a poly that cannot be read, When read, Then the text is kept so the field can show its error", () => {
+    const form = settingsFromQuery("?width=99&poly=0xZZ", saved).form;
+
+    expect([form.width, form.poly]).toEqual(["99", "0xZZ"]);
   });
 
   it("Given saved bases and element, When a query with an empty base and element 8 is read, Then the query's bases and element win", () => {
@@ -161,5 +275,36 @@ describe("settingsToQuery / settingsFromQuery", () => {
         saved,
       ),
     ).toEqual(saved);
+  });
+});
+
+describe("persistSettings", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const spies = () => {
+    const setItem = vi.fn();
+    const replaceState = vi.fn();
+    vi.stubGlobal("localStorage", { setItem });
+    vi.stubGlobal("history", { state: null, replaceState });
+    vi.stubGlobal("location", { pathname: "/", hash: "" });
+    return { setItem, replaceState };
+  };
+
+  it("Given settings, When persisted, Then both the stored value and the URL are written", () => {
+    const { setItem, replaceState } = spies();
+
+    persistSettings(saved);
+
+    expect(setItem).toHaveBeenCalledOnce();
+    expect(replaceState).toHaveBeenCalledOnce();
+  });
+
+  it("Given settings, When persisted without storing, Then only the URL is written and the stored value stays", () => {
+    const { setItem, replaceState } = spies();
+
+    persistSettings(saved, false);
+
+    expect(setItem).not.toHaveBeenCalled();
+    expect(replaceState).toHaveBeenCalledOnce();
   });
 });

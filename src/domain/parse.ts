@@ -66,7 +66,8 @@ export function parseWidth(text: string): Parsed<number> {
   return n >= 1 && n <= 64 ? ok(n) : fail({ code: "widthRange" });
 }
 
-function parseValueBelow(text: string, base: Base, width: number, allowZero: boolean): Parsed<bigint> {
+/** Reads a number that must fit in width bits and, unless allowZero, must not be 0. */
+export function parseValueBelow(text: string, base: Base, width: number, allowZero: boolean): Parsed<bigint> {
   const n = readValue(text, base, width);
   if (!n.ok) return n;
   if (!allowZero && n.value === 0n) return fail({ code: "zero" });
@@ -98,6 +99,15 @@ function parseHexFrames(form: ConfigForm): Parsed<number[][]> {
   if (lines.some((l) => l.length > MAX_FRAME_BYTES)) return fail({ code: "frameTooLong", max: MAX_FRAME_BYTES });
   return ok(lines);
 }
+
+/** Whether the input alone can be read in its mode: bits of 0 and 1, hex frames within the limits, and at most the maximum bits. */
+export function isInputReadable(form: ConfigForm): boolean {
+  const bits = parseInputBits(form);
+  return bits.ok && (form.inputMode === "hex" || bits.value.length <= MAX_INPUT_BITS);
+}
+
+/** Whether text reads as a byte number or is empty. */
+export const isIndexText = (text: string): boolean => parseIndex(text).ok;
 
 /** Reads a byte number; empty is undefined. */
 function parseIndex(text: string): Parsed<number | undefined> {

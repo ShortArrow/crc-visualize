@@ -69,6 +69,20 @@ test.describe("Cyclic", () => {
     });
   });
 
+  test("reloading starts the rotation count over at 0", async ({ page }) => {
+    const c = await given("rotated twice", async () => {
+      const c = await CyclicPage.open(page);
+      await c.forward().click();
+      await c.forward().click();
+      await expect(c.currentState()).toHaveAttribute("data-power", "2");
+      return c;
+    });
+    await when("reloading", () => page.reload());
+    await then("the rotation count is 0 again", async () => {
+      await expect(c.currentState()).toHaveAttribute("data-power", "0");
+    });
+  });
+
   test("a fragment naming a generator polynomial not in the list opens with the default generator polynomial", async ({
     page,
   }) => {

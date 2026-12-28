@@ -107,3 +107,28 @@ describe("animationMs", () => {
     expect(animationMs(SLOW_MS / 0.25)).toBe((SLOW_MS / 0.25) * 0.8);
   });
 });
+
+describe("updatePlayer with breakpoints", () => {
+  const length = 10;
+  const breaks: ReadonlySet<number> = new Set([2, 6]);
+  const tick = (p: Player) => updatePlayer(p, { type: "tick", loop: false, breaks }, length);
+
+  it("Given breakpoints at steps 2 and 6, When seeking past step 2 to step 4 and pressing play, Then playback runs on from step 4 and pauses at step 6", () => {
+    const playing: Player = { index: 0, playing: true };
+    const sought = updatePlayer(playing, { type: "seek", index: 4 }, length);
+    expect(sought).toEqual({ index: 4, playing: false });
+    const resumed = updatePlayer(sought, { type: "play" }, length);
+    expect(tick(resumed)).toEqual({ index: 5, playing: true });
+    expect(tick(tick(resumed))).toEqual({ index: 6, playing: false });
+  });
+
+  it("Given breakpoints at steps 2 and 6, When seeking onto step 2 or stepping onto step 6, Then that step is shown exactly as asked", () => {
+    expect(updatePlayer(initialPlayer, { type: "seek", index: 2 }, length)).toEqual({ index: 2, playing: false });
+    expect(updatePlayer({ index: 5, playing: false }, { type: "next" }, length)).toEqual({ index: 6, playing: false });
+  });
+
+  it("Given paused at the breakpoint on step 2, When play is pressed, Then the next tick moves on to step 3 instead of staying at step 2", () => {
+    const resumed = updatePlayer({ index: 2, playing: false }, { type: "play" }, length);
+    expect(tick(resumed)).toEqual({ index: 3, playing: true });
+  });
+});

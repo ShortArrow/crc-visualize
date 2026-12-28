@@ -98,3 +98,11 @@ export function bruteForce(samples: readonly Sample[], width: number): BruteForc
   }
   return { status: "ok", candidates };
 }
+
+/** width typed in the field if valid (1 to 64), otherwise the number of digits of the longest CRC × 4 (at most 64). */
+export function effectiveWidth(typed: string, crcTexts: readonly string[]): number {
+  const n = Number(typed);
+  if (/^\d+$/.test(typed.trim()) && n >= 1 && n <= 64) return n;
+  const digits = Math.max(1, ...crcTexts.map((text) => text.trim().replace(/^0x/i, "").length));
+  return Math.min(64, digits * 4);
+}
