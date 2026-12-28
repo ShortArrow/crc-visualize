@@ -74,6 +74,12 @@ describe("readCitations", () => {
     ]);
   });
 
+  it("Given a component file outside backticks, When read, Then it is a fault too", () => {
+    expect(readCitations('`src/a.test.ts` "x" src/ui/App.tsx').faults).toEqual([
+      "src/ui/App.tsx is not in backticks, so it is not read as a citation",
+    ]);
+  });
+
   it("Given a path with no name, or a name with no path, When read, Then each is a fault", () => {
     expect(readCitations("`src/a.test.ts`").faults).toEqual(["src/a.test.ts is cited without a test name"]);
     expect(readCitations('"x" `src/a.test.ts`').faults).toHaveLength(2);
@@ -120,7 +126,7 @@ describe("problemsWithCitations", () => {
 describe("readTable", () => {
   it("Given a row with an escaped pipe, When read, Then the row has a fault, since the columns would shift", () => {
     const rows = readTable(
-      ["| a | b | c | d | e |", "| - | - | - | - | - |", '| a \| b | c | d | `src/a.test.ts` "x" | e |'].join("\n"),
+      ["| a | b | c | d | e |", "| - | - | - | - | - |", '| a \\| b | c | d | `src/a.test.ts` "x" | e |'].join("\n"),
     );
     expect(rows).toHaveLength(1);
     expect(rows[0]!.faults).toContain("the row holds an escaped pipe, which shifts the columns this check reads");
