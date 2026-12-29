@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { crcOf } from "./equivalence";
-import { bruteForce, catalogueByWidth, catalogueMatches, crcBytes, parseCrc, parseData, type Sample } from "./estimate";
+import {
+  bruteForce,
+  catalogueByWidth,
+  catalogueMatches,
+  crcBytes,
+  parseCrc,
+  parseData,
+  type Sample,
+  effectiveWidth,
+} from "./estimate";
 import { CATALOGUE } from "./presets";
 import { bitsFromBytes, type CrcParams } from "./trace";
 
@@ -100,5 +109,37 @@ describe("estimate", () => {
     const sixteen = CATALOGUE.filter((p) => p.params.width === 16);
     expect(ordered.slice(0, sixteen.length)).toEqual(sixteen);
     expect(ordered.slice(sixteen.length)).toEqual(CATALOGUE.filter((p) => p.params.width !== 16));
+  });
+});
+
+describe("the width of the estimation page", () => {
+  it("Given a valid width typed, When read, Then it is used whatever the CRC texts are", () => {
+    expect(effectiveWidth("8", ["0x1234"])).toBe(8);
+    expect(effectiveWidth("1", [])).toBe(1);
+    expect(effectiveWidth("64", [])).toBe(64);
+  });
+
+  it("Given no width typed, When read, Then it is four times the digits of the longest CRC, with or without 0x", () => {
+    expect(effectiveWidth("", ["34F6", "0xEF41", "12"])).toBe(16);
+    expect(effectiveWidth("  ", ["0x1234567"])).toBe(28);
+    expect(effectiveWidth("", [" 1234 "])).toBe(16);
+    expect(effectiveWidth("", ["0X12345"])).toBe(20);
+  });
+
+  it("Given a width that is not 1 to 64, When read, Then it falls back to the CRC digits", () => {
+    expect(effectiveWidth("0", ["ABCD"])).toBe(16);
+    expect(effectiveWidth("65", ["ABCD"])).toBe(16);
+    expect(effectiveWidth("abc", ["ABCD"])).toBe(16);
+  });
+
+  it("Given no CRC and no width, or more than 16 digits, When read, Then it is 4 or at most 64", () => {
+    expect(effectiveWidth("", [])).toBe(4);
+    expect(effectiveWidth("", ["F".repeat(20)])).toBe(64);
+    expect(effectiveWidth("", ["F".repeat(16)])).toBe(64);
+    expect(effectiveWidth("", ["F".repeat(15)])).toBe(60);
+    expect(effectiveWidth("", ["F".repeat(17)])).toBe(64);
+    expect(effectiveWidth("", [""])).toBe(4);
+    expect(effectiveWidth("3.5", ["ABCD"])).toBe(16);
+    expect(effectiveWidth(" 8 ", ["ABCD"])).toBe(8);
   });
 });

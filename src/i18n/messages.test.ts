@@ -58,6 +58,14 @@ describe("errorText", () => {
     );
   });
 
+  it("Given a poly with its x^width term, When turned into text in each language, Then it says the value that fits and the value without the term", () => {
+    const error = { code: "tooWide", width: 16, at: { line: 1, column: 1 }, withoutTerm: "0x1021" } as const;
+    for (const locale of Object.keys(MESSAGES) as (keyof typeof MESSAGES)[]) {
+      const text = errorText(MESSAGES[locale], error);
+      expect(text, locale).toContain("0x1021");
+      expect(text, locale).toContain("x^16");
+    }
+  });
   it("Given a log of the wrong count, When turned into text, Then it gives the count and the counts per byte and per bit", () => {
     expect(errorText(MESSAGES.en, { code: "logCount", got: 2, bytes: 9, bits: 72 })).toBe(
       "2 numbers: expected 9 or 10 (one per byte), or 72 or 73 (one per bit)",

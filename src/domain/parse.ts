@@ -66,7 +66,25 @@ export function parseWidth(text: string): Parsed<number> {
   return n >= 1 && n <= 64 ? ok(n) : fail({ code: "widthRange" });
 }
 
-function parseValueBelow(text: string, base: Base, width: number, allowZero: boolean): Parsed<bigint> {
+/** Reads poly: a nonzero number that fits in width bits. One entered with its x^width term is an error that gives the value without it. */
+export function parsePoly(text: string, base: Base, width: number): Parsed<bigint> {
+  const poly = parseValueBelow(text, base, width, false);
+  if (poly.ok || poly.error.code !== "tooWide") return poly;
+  const wider = readValue(text, base, width + 1);
+  if (!wider.ok || wider.value === 1n << BigInt(width)) return poly;
+  return fail({ ...poly.error, withoutTerm: formatInBase(wider.value - (1n << BigInt(width)), base, width) });
+}
+
+const formatInBase = (value: bigint, base: Base, width: number) =>
+  base === 16
+    ? `0x${value
+        .toString(16)
+        .toUpperCase()
+        .padStart(Math.ceil(width / 4), "0")}`
+    : value.toString();
+
+/** Reads a number that must fit in width bits and, unless allowZero, must not be 0. */
+export function parseValueBelow(text: string, base: Base, width: number, allowZero: boolean): Parsed<bigint> {
   const n = readValue(text, base, width);
   if (!n.ok) return n;
   if (!allowZero && n.value === 0n) return fail({ code: "zero" });
@@ -98,6 +116,15 @@ function parseHexFrames(form: ConfigForm): Parsed<number[][]> {
   if (lines.some((l) => l.length > MAX_FRAME_BYTES)) return fail({ code: "frameTooLong", max: MAX_FRAME_BYTES });
   return ok(lines);
 }
+
+/** Whether the input alone can be read in its mode: bits of 0 and 1, hex frames within the limits, and at most the maximum bits. */
+export function isInputReadable(form: ConfigForm): boolean {
+  const bits = parseInputBits(form);
+  return bits.ok && (form.inputMode === "hex" || bits.value.length <= MAX_INPUT_BITS);
+}
+
+/** Whether text reads as a byte number or is empty. */
+export const isIndexText = (text: string): boolean => parseIndex(text).ok;
 
 /** Reads a byte number; empty is undefined. */
 function parseIndex(text: string): Parsed<number | undefined> {
@@ -174,7 +201,7 @@ export function parseConfig(form: ConfigForm): ConfigResult {
     return { ok: false, errors: { width: width.error, ...errors } };
   }
 
-  const poly = parseValueBelow(form.poly, form.bases.poly, width.value, false);
+  const poly = parsePoly(form.poly, form.bases.poly, width.value);
   const init = parseValueBelow(form.init, form.bases.init, width.value, true);
   const xorout = parseValueBelow(form.xorout, form.bases.xorout, width.value, true);
   if (!poly.ok) errors.poly = poly.error;

@@ -36,6 +36,32 @@ test.describe("Keeping and sharing settings", () => {
     });
   });
 
+  test("opening the app leaves a saved value it could not read in storage until a setting changes", async ({ page }) => {
+    const storedWidth = () =>
+      page.evaluate(
+        () => (JSON.parse(localStorage.getItem("crc-visualize:settings:v1") ?? "null") as { form: { width: string } }).form.width,
+      );
+    const v = await given("the saved width is the text 99, which cannot be read", async () => {
+      const v = await Visualizer.open(page);
+      await v.settings.rate().selectOption("4");
+      await page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem("crc-visualize:settings:v1")!) as { form: { width: string } };
+        saved.form.width = "99";
+        localStorage.setItem("crc-visualize:settings:v1", JSON.stringify(saved));
+      });
+      return v;
+    });
+    await when("opening the app without a URL query", () => page.goto(new URL("/", page.url()).href));
+    await then("the tutorial is back at its first step and the text 99 is still in storage", async () => {
+      await expect(v.counter).toHaveText(new RegExp(`^1 / ${TUTORIAL_STEPS}`));
+      expect(await storedWidth()).toBe("99");
+    });
+    await when("a setting changes", () => v.settings.loop().click());
+    await then("the text 99 is gone from storage", async () => {
+      await expect.poll(storedWidth).toBe("3");
+    });
+  });
+
   test("changing the settings also rewrites the URL query", async ({ page }) => {
     const v = await given("the page is open with the default settings", () => Visualizer.open(page));
     await when("selecting CRC-16/ARC and enabling loop playback", async () => {
