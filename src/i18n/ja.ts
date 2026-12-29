@@ -102,6 +102,8 @@ export const ja = {
       `数が ${got} 個あります。1 ビットごとに ${bits} 個か ${bits + 1} 個にしてください`,
     at: (line: number, column: number) => `（${line} 行 ${column} 列）`,
     tooWide: (width: number) => `${width} ビットに収まる値にしてください`,
+    tooWideWithTerm: (width: number, without: string) =>
+      `${width} ビットに収まる値にしてください。x^${width} の項を除くと ${without} です`,
     zero: "0 は指定できません",
     notBits: "0 と 1 だけで入れてください",
     oddHex: "2 桁ずつ（バイト単位）で入れてください",

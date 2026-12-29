@@ -22,7 +22,9 @@ export function errorText(m: Messages, error: ConfigError | CompareError): strin
 function message(m: Messages, error: ConfigError | CompareError): string {
   switch (error.code) {
     case "tooWide":
-      return m.errors.tooWide(error.width);
+      return error.withoutTerm === undefined
+        ? m.errors.tooWide(error.width)
+        : m.errors.tooWideWithTerm(error.width, error.withoutTerm);
     case "tooLong":
     case "tooManyFrames":
     case "frameTooLong":
