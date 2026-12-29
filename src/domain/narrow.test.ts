@@ -133,6 +133,7 @@ describe("parseValue", () => {
   it.each([
     ["width", "16", 16],
     ["poly", "0x1021", 0x1021n],
+    ["poly", "0xABCD", 0xabcdn],
     ["refin", "true", true],
     ["refout", "false", false],
   ] as const)("Given %s text %s, When parsed, Then %s", (param, text, value) => {

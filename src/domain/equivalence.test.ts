@@ -65,6 +65,14 @@ describe("equivalence", () => {
     expect(shiftDirection({ ...params("CRC-16/KERMIT"), refout: false })).toBe("mixed");
   });
 
+  it("Given parameters with refin false and refout true, When the shift direction is determined, Then reflection is needed either way", () => {
+    expect(shiftDirection({ ...params("CRC-16/KERMIT"), refin: false })).toBe("mixed");
+  });
+
+  it("Given a right-shift CRC with init 0x0001, When the constants written in code are computed, Then init is bit-reversed as well as poly", () => {
+    expect(codeConstants({ ...params("CRC-16/KERMIT"), init: 0x0001n })).toEqual({ poly: 0x8408n, init: 0x8000n });
+  });
+
   it("Given CRC-16/ARC (right-shift), When the constants written in code are computed, Then poly is the bit-reversed 0xA001", () => {
     expect(codeConstants(params("CRC-16/ARC"))).toEqual({ poly: 0xa001n, init: 0n });
   });
