@@ -3,10 +3,10 @@ import { elementOf, readBytes, readValue, type Base, type ElementId, type PasteE
 import type { InputMode } from "./presets";
 import { bitsFromBytes, type Bit, type CrcParams } from "./trace";
 
-const MAX_INPUT_BITS = 256;
+export const MAX_INPUT_BITS = 256;
 /** Limits on hex input, which bound the work of listing and checking every frame, whatever a shared URL carries. */
-const MAX_FRAMES = 64;
-const MAX_FRAME_BYTES = 256;
+export const MAX_FRAMES = 64;
+export const MAX_FRAME_BYTES = 256;
 
 /** Raw values of the settings form. */
 export type ConfigForm = Readonly<{

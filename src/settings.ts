@@ -28,7 +28,7 @@ export type Settings = Readonly<{
 }>;
 
 /** localStorage key; bump the version when the stored format changes. */
-const SETTINGS_KEY = "crc-visualize:settings:v1";
+export const SETTINGS_KEY = "crc-visualize:settings:v1";
 
 const INPUT_MODES: readonly InputMode[] = ["bits", "hex", "text"];
 const SPEED_MODES: readonly SpeedMode[] = ["auto", "steady"];
@@ -186,7 +186,7 @@ export function settingsFromQuery(search: string, base: Settings): Settings {
 }
 
 /** Reads settings from localStorage; returns defaults where storage is unavailable. */
-function loadSettings(defaults: Settings): Settings {
+export function loadSettings(defaults: Settings): Settings {
   try {
     return restoreSettings(localStorage.getItem(SETTINGS_KEY), defaults);
   } catch {
@@ -195,7 +195,7 @@ function loadSettings(defaults: Settings): Settings {
 }
 
 /** Writes settings to localStorage; does nothing where storage is unavailable, so as not to block the user. */
-function saveSettings(settings: Settings): void {
+export function saveSettings(settings: Settings): void {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch {

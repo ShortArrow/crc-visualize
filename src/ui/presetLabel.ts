@@ -1,7 +1,7 @@
 import type { Preset } from "../domain/presets";
 
 /** How many aliases the selector shows after the official name. */
-const LABEL_ALIASES = 3;
+export const LABEL_ALIASES = 3;
 
 /**
  * Name shown for a preset in the selector. Up to the first LABEL_ALIASES aliases follow the official name in full-width parentheses, separated by "、".
