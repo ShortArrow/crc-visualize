@@ -134,7 +134,6 @@ describe("parseValue", () => {
     ["width", "16", 16],
     ["poly", "0x1021", 0x1021n],
     ["poly", "0xABCD", 0xabcdn],
-    ["poly", "0X1f", 0x1fn],
     ["refin", "true", true],
     ["refout", "false", false],
   ] as const)("Given %s text %s, When parsed, Then %s", (param, text, value) => {

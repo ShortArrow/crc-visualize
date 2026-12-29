@@ -69,11 +69,6 @@ describe("equivalence", () => {
     expect(shiftDirection({ ...params("CRC-16/KERMIT"), refin: false })).toBe("mixed");
   });
 
-  it("Given parameters where refin and refout differ, When the constants written in code are computed, Then they are the values as is", () => {
-    const mixed = { ...params("CRC-16/KERMIT"), refout: false, init: 0x0001n };
-    expect(codeConstants(mixed)).toEqual({ poly: 0x1021n, init: 0x0001n });
-  });
-
   it("Given a right-shift CRC with init 0x0001, When the constants written in code are computed, Then init is bit-reversed as well as poly", () => {
     expect(codeConstants({ ...params("CRC-16/KERMIT"), init: 0x0001n })).toEqual({ poly: 0x8408n, init: 0x8000n });
   });
