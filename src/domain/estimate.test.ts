@@ -79,6 +79,7 @@ describe("estimate", () => {
     const { candidates } = bruteForce([same, same], 8);
     expect(candidates).toHaveLength(128 * 4);
     expect(candidates.every((c) => (c.params.poly & 1n) === 1n)).toBe(true);
+    expect(new Set(candidates.map((c) => `${c.params.poly}/${c.params.refin}/${c.params.refout}`)).size).toBe(128 * 4);
   });
 
   it("Given a pair whose data is empty and whose CRC is 0, When the 8-bit presets are searched, Then only presets of width 8 are returned", () => {
