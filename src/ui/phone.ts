@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
 /** Windows narrower than this (CSS px) are laid out for a phone. */
-export const PHONE_WIDTH = 700;
+const PHONE_WIDTH = 700;
 
 /** Windows at least PHONE_WIDTH wide but lower than this (CSS px) are laid out as a short screen. */
-export const SHORT_HEIGHT = 650;
+const SHORT_HEIGHT = 650;
 
 /** Windows narrower than this (CSS px) start with the sidebar closed, as a phone does, whatever their height. */
 export const NARROW_WIDTH = 1000;
