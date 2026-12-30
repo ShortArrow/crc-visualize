@@ -81,7 +81,7 @@ type ChecksProps = Readonly<{
   received?: readonly Bit[];
 }>;
 
-/** The two ways to check, on the sent sequence and on a received sequence with a flipped bit, and the check value. The sent sequence is docked. */
+/** The two ways to check, on the sent sequence and on a received sequence with any bits flipped, and the check value. The sent sequence is docked. */
 function Checks({ params, message, preset, received: pasted }: ChecksProps) {
   const m = useMessages();
   const sent = pasted ?? frame(params, message);

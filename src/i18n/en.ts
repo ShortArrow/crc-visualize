@@ -106,6 +106,8 @@ export const en: Messages = {
     logCountBits: (got: number, bits: number) => `${got} numbers: expected ${bits} or ${bits + 1} (one per bit)`,
     at: (line: number, column: number) => ` (line ${line}, column ${column})`,
     tooWide: (width: number) => `Enter a value that fits in ${width} bits`,
+    tooWideWithTerm: (width: number, without: string) =>
+      `Enter a value that fits in ${width} bits. Without the x^${width} term it is ${without}`,
     zero: "0 is not allowed",
     notBits: "Use only 0 and 1",
     oddHex: "Enter two digits per byte",

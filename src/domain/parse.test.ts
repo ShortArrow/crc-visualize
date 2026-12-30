@@ -83,7 +83,7 @@ describe("parseConfig", () => {
   });
 
   it("Given width 64, When poly is 2^64, Then poly is invalid", () => {
-    expect(errorsOf(form({ width: "64", poly: "0x10000000000000000" })).poly).toEqual({
+    expect(errorsOf(form({ width: "64", poly: "0x10000000000000000" })).poly).toMatchObject({
       code: "tooWide",
       width: 64,
       at: { line: 1, column: 1 },
@@ -92,10 +92,42 @@ describe("parseConfig", () => {
 
   it("Given width 3, When poly is set to 0, 0x8 (2^3) and 0x7, Then only 0 and values of 2^width or more are invalid", () => {
     expect(errorsOf(form({ poly: "0" })).poly).toEqual({ code: "zero" });
-    expect(errorsOf(form({ poly: "0x8" })).poly).toEqual({ code: "tooWide", width: 3, at: { line: 1, column: 1 } });
+    expect(errorsOf(form({ poly: "0x8" })).poly).toMatchObject({ code: "tooWide", width: 3, at: { line: 1, column: 1 } });
     expect(errorsOf(form({ poly: "0x7" }))).not.toHaveProperty("poly");
   });
 
+  it("Given width 16, When poly is entered with its x^width term in hexadecimal, Then the error gives the value without it", () => {
+    expect(errorsOf(form({ width: "16", poly: "0x11021" })).poly).toMatchObject({
+      code: "tooWide",
+      width: 16,
+      withoutTerm: "0x1021",
+    });
+  });
+
+  it("Given width 16 and poly at base 10, When poly is entered with its x^width term, Then the value without it is given in decimal", () => {
+    const bases = { input: 16, poly: 10, init: 16, xorout: 16 } as const;
+    expect(errorsOf(form({ width: "16", poly: "69665", bases })).poly).toMatchObject({ code: "tooWide", withoutTerm: "4129" });
+  });
+
+  it("Given width 64, When poly is entered with its x^width term, Then the value without it keeps all 16 digits", () => {
+    expect(errorsOf(form({ width: "64", poly: "0x1000000000000001B" })).poly).toMatchObject({
+      withoutTerm: "0x000000000000001B",
+    });
+  });
+
+  it("Given width 16, When poly is 2^width alone, Then the error gives no value without the term, since that would be 0", () => {
+    expect(errorsOf(form({ width: "16", poly: "0x10000" })).poly).toMatchObject({ code: "tooWide" });
+    expect(errorsOf(form({ width: "16", poly: "0x10000" })).poly).not.toHaveProperty("withoutTerm");
+  });
+  it("Given width 16, When poly is 2^(width+1) or more, Then the error gives no value without the term", () => {
+    expect(errorsOf(form({ width: "16", poly: "0x21021" })).poly).not.toHaveProperty("withoutTerm");
+  });
+
+  it("Given width 16, When init and xorout are entered with a bit above the width, Then their errors give no value without the term", () => {
+    const errors = errorsOf(form({ width: "16", init: "0x11021", xorout: "0x11021" }));
+    expect(errors.init).not.toHaveProperty("withoutTerm");
+    expect(errors.xorout).not.toHaveProperty("withoutTerm");
+  });
   it("Given width 3, When init is 2^width or more and xorout is not hex, Then both are invalid at their positions", () => {
     expect(errorsOf(form({ init: "0x8", xorout: "0xg" }))).toMatchObject({
       init: { code: "tooWide", width: 3, at: { line: 1, column: 1 } },

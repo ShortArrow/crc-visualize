@@ -3,10 +3,10 @@ import { elementOf, readBytes, readValue, type Base, type ElementId, type PasteE
 import type { InputMode } from "./presets";
 import { bitsFromBytes, type Bit, type CrcParams } from "./trace";
 
-export const MAX_INPUT_BITS = 256;
+const MAX_INPUT_BITS = 256;
 /** Limits on hex input, which bound the work of listing and checking every frame, whatever a shared URL carries. */
-export const MAX_FRAMES = 64;
-export const MAX_FRAME_BYTES = 256;
+const MAX_FRAMES = 64;
+const MAX_FRAME_BYTES = 256;
 
 /** Raw values of the settings form. */
 export type ConfigForm = Readonly<{
@@ -65,6 +65,23 @@ export function parseWidth(text: string): Parsed<number> {
   const n = Number(t);
   return n >= 1 && n <= 64 ? ok(n) : fail({ code: "widthRange" });
 }
+
+/** Reads poly: a nonzero number that fits in width bits. One entered with its x^width term is an error that gives the value without it. */
+export function parsePoly(text: string, base: Base, width: number): Parsed<bigint> {
+  const poly = parseValueBelow(text, base, width, false);
+  if (poly.ok || poly.error.code !== "tooWide") return poly;
+  const wider = readValue(text, base, width + 1);
+  if (!wider.ok || wider.value === 1n << BigInt(width)) return poly;
+  return fail({ ...poly.error, withoutTerm: formatInBase(wider.value - (1n << BigInt(width)), base, width) });
+}
+
+const formatInBase = (value: bigint, base: Base, width: number) =>
+  base === 16
+    ? `0x${value
+        .toString(16)
+        .toUpperCase()
+        .padStart(Math.ceil(width / 4), "0")}`
+    : value.toString();
 
 /** Reads a number that must fit in width bits and, unless allowZero, must not be 0. */
 export function parseValueBelow(text: string, base: Base, width: number, allowZero: boolean): Parsed<bigint> {
@@ -184,7 +201,7 @@ export function parseConfig(form: ConfigForm): ConfigResult {
     return { ok: false, errors: { width: width.error, ...errors } };
   }
 
-  const poly = parseValueBelow(form.poly, form.bases.poly, width.value, false);
+  const poly = parsePoly(form.poly, form.bases.poly, width.value);
   const init = parseValueBelow(form.init, form.bases.init, width.value, true);
   const xorout = parseValueBelow(form.xorout, form.bases.xorout, width.value, true);
   if (!poly.ok) errors.poly = poly.error;

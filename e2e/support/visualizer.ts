@@ -11,7 +11,6 @@ const RED = "rgb(255, 92, 92)";
  */
 export const TUTORIAL_STEPS = 15;
 
-/** Drives and observes the visualizer page in terms of steps, the diagram, the code and the log. */
 /** The accessibility roles of the controls a viewer operates, as workbench.cutControls collects them. */
 const CONTROL_ROLES = [
   "button",
@@ -28,6 +27,7 @@ const CONTROL_ROLES = [
   "tab",
 ] as const;
 
+/** Drives and observes the visualizer page in terms of steps, the diagram, the code and the log. */
 export class Visualizer {
   private constructor(readonly page: Page) {}
 

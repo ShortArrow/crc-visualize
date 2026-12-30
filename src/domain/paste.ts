@@ -10,12 +10,13 @@ export type Position = Readonly<{ line: number; column: number }>;
 /**
  * Errors in pasted text. badChar: a character that is neither part of a number nor a separator. hexInDecimal: a number with 0x
  * while the base is 10. oddHex: a hexadecimal number without 0x of an odd number of digits where it is split into bytes.
- * tooWide: a number that does not fit in width bits. oneValue: a second number where one value is read. notHex: no number at all.
+ * tooWide: a number that does not fit in width bits; for a poly with bit width set and below 2^(width+1), withoutTerm is the value
+ * without that x^width term, written in the base of the field. oneValue: a second number where one value is read. notHex: no number at all.
  * crcBytes: a CRC given as several numbers that are not expected bytes.
  */
 export type PasteError =
   | Readonly<{ code: "badChar" | "hexInDecimal" | "oddHex" | "oneValue"; at: Position }>
-  | Readonly<{ code: "tooWide"; width: number; at: Position }>
+  | Readonly<{ code: "tooWide"; width: number; at: Position; withoutTerm?: string }>
   | Readonly<{ code: "crcBytes"; expected: number }>
   | Readonly<{ code: "notHex" }>;
 

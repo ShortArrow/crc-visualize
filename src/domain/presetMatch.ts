@@ -3,7 +3,7 @@ import { HINT_MIN_WIDTH, VALUE_HINTS, valueHints, type ValueHint } from "./hints
 import { reflectValue } from "./trace";
 
 /** The notations of a poly other than the normal one: reversed, Koopman, and with the x^width term included. */
-export const POLY_NOTATIONS = ["reversed", "koopman", "full"] as const;
+const POLY_NOTATIONS = ["reversed", "koopman", "full"] as const;
 export type PolyNotation = (typeof POLY_NOTATIONS)[number];
 
 /** The presets whose poly is a pasted value in normal notation, and, only when there are none, those it is in each other notation. */

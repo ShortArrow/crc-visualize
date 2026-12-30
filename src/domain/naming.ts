@@ -3,6 +3,7 @@ import type { Preset } from "./presets";
 /** A reveng canonical name "CRC-<width>/<suffix>" split into parts; origin names the standard, product or organisation that first used it. */
 export type NameParts = Readonly<{ head: string; width: string; origin: string }>;
 
+/** Splits "<head>-<width>/<suffix>" into its head, width and origin; a name of any other shape gives three empty strings. */
 export function splitPresetName(name: string): NameParts {
   const [, head = "", width = "", origin = ""] = /^([^-]+)-(\d+)\/(.+)$/.exec(name) ?? [];
   return { head, width, origin };
