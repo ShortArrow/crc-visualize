@@ -41,7 +41,7 @@ function bitNoOf(step: Step): number | undefined {
   }
 }
 
-/** Turns the steps from the start up to current into at most limit log lines, newest first. Text is written in the language of m. */
+/** Turns the steps from the start up to current into at most limit log lines, newest first. Text is written in the language of m, except the detail of a feedback step, which is always in English. */
 export function logEntries(steps: readonly Step[], current: number, limit: number, m: Messages): LogEntry[] {
   const from = Math.max(0, current - limit + 1);
   return steps

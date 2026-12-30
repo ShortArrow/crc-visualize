@@ -20,6 +20,7 @@ export const valueHex = (value: bigint, width: number): string => toHex(toRegist
 export const keyOf = (value: unknown): string =>
   JSON.stringify(value, (_, v: unknown) => (typeof v === "bigint" ? v.toString() : v));
 
+/** bits written as one string of 0 and 1, in order. */
 export const bitsToString = (bits: readonly Bit[]): string => bits.join("");
 
 /** Up to 8 bits of the input followed by the CRC: the part that is input and the part that is CRC, as binary strings. */

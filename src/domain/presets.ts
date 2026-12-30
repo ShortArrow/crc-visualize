@@ -201,6 +201,7 @@ export const PRESETS: readonly Preset[] = [
 /** Presets in the reveng catalogue, excluding the tutorial TUTORIAL. */
 export const CATALOGUE: readonly Preset[] = PRESETS.filter((p) => p !== TUTORIAL);
 
+/** Whether two parameter sets agree in all six fields: width, poly, init, refin, refout and xorout. */
 export const sameParams = (a: CrcParams, b: CrcParams) =>
   a.width === b.width &&
   a.poly === b.poly &&
