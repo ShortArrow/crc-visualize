@@ -108,6 +108,8 @@ export const fr: Messages = {
     logCountBits: (got: number, bits: number) => `${got} nombres : il en faut ${bits} ou ${bits + 1} (un par bit)`,
     at: (line: number, column: number) => ` (ligne ${line}, colonne ${column})`,
     tooWide: (width: number) => `Saisissez une valeur qui tient sur ${width} bits`,
+    tooWideWithTerm: (width: number, without: string) =>
+      `Saisissez une valeur qui tient sur ${width} bits. Sans le terme x^${width} : ${without}`,
     zero: "0 n’est pas autorisé",
     notBits: "Utilisez uniquement 0 et 1",
     oddHex: "Saisissez deux chiffres par octet",

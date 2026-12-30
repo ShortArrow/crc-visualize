@@ -78,4 +78,34 @@ test.describe("Estimation", () => {
       await expect(e.bruteStatus()).toHaveCount(0);
     });
   });
+
+  test("rows are added and removed, and the last row cannot be removed", async ({ page }) => {
+    const e = await given("the estimation page opens with two rows", () => EstimatePage.open(page));
+    await then("there are two rows", () => expect(e.row()).toHaveCount(2));
+    await when("adding a row", () => e.root.locator(".add-row").click());
+    await then("there are three rows", () => expect(e.row()).toHaveCount(3));
+    await when("removing the first row twice", async () => {
+      await e.row(0).locator(".remove-row").click();
+      await e.row(0).locator(".remove-row").click();
+    });
+    await then("one row is left, and it cannot be removed", async () => {
+      await expect(e.row()).toHaveCount(1);
+      await expect(e.row(0).locator(".remove-row")).toBeDisabled();
+    });
+  });
+
+  test("more than 20 candidates show the first 20 and say how many more there are", async ({ page }) => {
+    const e = await given("two pairs of the same data and CRC, which narrow nothing, with width 8", async () => {
+      const e = await EstimatePage.open(page);
+      await e.fill(0, "a", "0x20");
+      await e.fill(1, "a", "0x20");
+      await e.width().fill("8");
+      return e;
+    });
+    await when("searching", () => e.search().click());
+    await then("20 candidates are shown, and the rest are counted", async () => {
+      await expect(e.candidates()).toHaveCount(20);
+      await expect(e.root.locator(".note", { hasText: "492" })).toBeVisible();
+    });
+  });
 });

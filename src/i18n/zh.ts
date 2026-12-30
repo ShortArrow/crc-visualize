@@ -95,6 +95,7 @@ export const zh: Messages = {
     logCountBits: (got: number, bits: number) => `有 ${got} 个数：按位应为 ${bits} 或 ${bits + 1} 个`,
     at: (line: number, column: number) => `（第 ${line} 行第 ${column} 列）`,
     tooWide: (width: number) => `请输入 ${width} 位以内的值`,
+    tooWideWithTerm: (width: number, without: string) => `请输入 ${width} 位以内的值。去掉 x^${width} 项后是 ${without}`,
     zero: "不能为 0",
     notBits: "只能输入 0 和 1",
     oddHex: "请按每字节两位输入",

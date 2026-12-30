@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 export type Section = Readonly<{ id: string; title: string; body: ReactNode }>;
 
 /** localStorage key of the ids of the closed sections; bump the version when the stored format changes. */
-export const CLOSED_SECTIONS_KEY = "crc-visualize:sidebar-sections:v1";
+const CLOSED_SECTIONS_KEY = "crc-visualize:sidebar-sections:v1";
 
 /** Ids of the sections the viewer closed; none where storage is unavailable or holds something else. */
 function loadClosed(): readonly string[] {

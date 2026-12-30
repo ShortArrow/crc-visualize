@@ -1,5 +1,13 @@
 import { CRC_FIELDS } from "./domain/frames";
-import { BASE_FIELDS, type BaseField, type ConfigForm } from "./domain/parse";
+import {
+  BASE_FIELDS,
+  isIndexText,
+  isInputReadable,
+  parseValueBelow,
+  parseWidth,
+  type BaseField,
+  type ConfigForm,
+} from "./domain/parse";
 import { ELEMENT_IDS, type Base } from "./domain/paste";
 import type { InputMode } from "./domain/presets";
 import { isLocale, type Locale } from "./i18n/locale";
@@ -20,7 +28,7 @@ export type Settings = Readonly<{
 }>;
 
 /** localStorage key; bump the version when the stored format changes. */
-export const SETTINGS_KEY = "crc-visualize:settings:v1";
+const SETTINGS_KEY = "crc-visualize:settings:v1";
 
 const INPUT_MODES: readonly InputMode[] = ["bits", "hex", "text"];
 const SPEED_MODES: readonly SpeedMode[] = ["auto", "steady"];
@@ -73,11 +81,37 @@ function restoreForm(v: unknown, d: ConfigForm): ConfigForm {
   };
 }
 
+/** The widest CRC width the app reads; see parseWidth. */
+const MAX_WIDTH = 64;
+
+/**
+ * form with every text item that cannot be read replaced by its default, as spec chapter 6 says of the kept settings. poly, init and
+ * xorout are read in the bases the form holds, against the stored width; when that width itself cannot be read they are read against
+ * the widest width, so that a damaged width does not take values that were good with it.
+ */
+function readableItems(form: ConfigForm, d: ConfigForm): ConfigForm {
+  const width = parseWidth(form.width).ok ? form.width : d.width;
+  const limit = parseWidth(form.width);
+  const fits = (text: string, field: BaseField, allowZero: boolean) =>
+    parseValueBelow(text, form.bases[field], limit.ok ? limit.value : MAX_WIDTH, allowZero).ok;
+  return {
+    ...form,
+    width,
+    poly: fits(form.poly, "poly", false) ? form.poly : d.poly,
+    init: fits(form.init, "init", true) ? form.init : d.init,
+    xorout: fits(form.xorout, "xorout", true) ? form.xorout : d.xorout,
+    input: isInputReadable(form) ? form.input : d.input,
+    from: isIndexText(form.from) ? form.from : d.from,
+    to: isIndexText(form.to) ? form.to : d.to,
+    frame: isIndexText(form.frame) ? form.frame : d.frame,
+  };
+}
+
 /** Breakpoints of unknown shape, kept only where they read back the same through the bp parameter. */
 const restoreBreakpoints = (v: unknown, d: readonly Breakpoint[]): readonly Breakpoint[] =>
   Array.isArray(v) && v.every(isRecord) ? breakpointsFromParam(breakpointsToParam(v as Breakpoint[])) : d;
 
-/** Restores settings from the stored string raw; unreadable items and items with the wrong shape or range take the defaults value. */
+/** Restores settings from the stored string raw; unreadable items and items with the wrong shape or range, or text that cannot be read, take the defaults value. */
 export function restoreSettings(raw: string | null, defaults: Settings): Settings {
   let parsed: unknown;
   try {
@@ -85,7 +119,8 @@ export function restoreSettings(raw: string | null, defaults: Settings): Setting
   } catch {
     parsed = undefined;
   }
-  return validate(parsed, defaults);
+  const settings = validate(parsed, defaults);
+  return { ...settings, form: readableItems(settings.form, defaults.form) };
 }
 
 /** Validates a value v of unknown shape as settings; invalid items take the defaults value. */
@@ -151,7 +186,7 @@ export function settingsFromQuery(search: string, base: Settings): Settings {
 }
 
 /** Reads settings from localStorage; returns defaults where storage is unavailable. */
-export function loadSettings(defaults: Settings): Settings {
+function loadSettings(defaults: Settings): Settings {
   try {
     return restoreSettings(localStorage.getItem(SETTINGS_KEY), defaults);
   } catch {
@@ -160,7 +195,7 @@ export function loadSettings(defaults: Settings): Settings {
 }
 
 /** Writes settings to localStorage; does nothing where storage is unavailable, so as not to block the user. */
-export function saveSettings(settings: Settings): void {
+function saveSettings(settings: Settings): void {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch {
@@ -173,8 +208,11 @@ export function initialSettings(defaults: Settings): Settings {
   return settingsFromQuery(location.search, loadSettings(defaults));
 }
 
-/** Saves settings to localStorage and rewrites the URL query without adding a history entry. */
-export function persistSettings(settings: Settings): void {
-  saveSettings(settings);
+/**
+ * Saves settings to localStorage (unless toStorage is false) and rewrites the URL query without adding a history entry. The app passes
+ * false when it opens, so that stored text it could not read stays in storage until the user changes something.
+ */
+export function persistSettings(settings: Settings, toStorage = true): void {
+  if (toStorage) saveSettings(settings);
   history.replaceState(history.state, "", `${location.pathname}?${settingsToQuery(settings)}${location.hash}`);
 }
