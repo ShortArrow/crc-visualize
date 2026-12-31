@@ -42,7 +42,7 @@ In hexadecimal, each line of the input that holds a number is one frame, and eac
 - CRC in input: when the input holds a CRC as well, as a frame received over a link does, that CRC is read. None (the default) when it does not. When it does, it lies right after the range, taking ⌈`width`/8⌉ bytes. `BE` reads it high byte first and `LE` low byte first, and it is compared with the CRC computed over the range.
 - Selected frame: the frame that is visualized, numbered from 0. A number past the last frame selects the last one.
 
-The bits visualized are the CRC range of the selected frame. A byte number that is not an integer of 0 or more is an error on the range, and so is a range or CRC in input that does not fit the selected frame (including an end before the start). The binary and text modes have no frames, and the CRC range is ignored there.
+The bits visualized are the CRC range of the selected frame. A byte number that is not an integer of 0 or more is an error on the range, and so is a range or CRC in input that does not fit the selected frame (including an end before the start). The binary and text modes have no frames, and the CRC range setting is ignored there.
 
 ### Reading pasted text
 
