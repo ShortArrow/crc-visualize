@@ -143,7 +143,7 @@ for (const screen of SCREENS) {
           if (screen.width < 1000) await v.workbench.sidebarToggle().click();
           await v.settings.name("poly").hover();
         });
-        await then("the setting and the help pane are in view", () =>
+        await then("the setting and its tooltip are in view", () =>
           allInView(page, { setting: v.settings.param("poly"), help: v.settings.tooltip() }),
         );
       }
