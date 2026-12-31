@@ -186,15 +186,13 @@ function WordGrid({ generator, received }: Readonly<{ generator: Generator; rece
   return (
     <figure className="word-grid-figure">
       <div className="word-grid" style={style}>
-        {Array.from({ length: 2 ** n }, (_, i) => parseInt([...i.toString(2).padStart(n, "0")].reverse().join(""), 2)).map(
-          (v) => (
-            <span
-              key={v}
-              className={`word-dot ${codewords.has(v) ? "codeword" : ""} ${v === received ? "received" : ""}`}
-              title={valueBinary(v, n)}
-            />
-          ),
-        )}
+        {Array.from({ length: 2 ** n }, (_, v) => (
+          <span
+            key={v}
+            className={`word-dot ${codewords.has(v) ? "codeword" : ""} ${v === received ? "received" : ""}`}
+            title={valueBinary(v, n)}
+          />
+        ))}
       </div>
       <figcaption className="note">{m.redundancy.gridLegend}</figcaption>
     </figure>
