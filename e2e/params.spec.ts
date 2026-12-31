@@ -108,14 +108,16 @@ test.describe("Parameter help and highlighting", () => {
         return Visualizer.open(page);
       });
       for (const param of PARAMS) {
-        await when(`hovering the name ${param}`, () => v.settings.name(param).hover());
+        await when(`pressing Esc and hovering the name ${param}`, async () => {
+          await page.keyboard.press("Escape");
+          await v.settings.name(param).hover();
+        });
         await then(`the tooltip for ${param} is inside the window`, async () => {
           await expect(v.settings.tooltip()).toContainText(param);
           const tip = (await v.settings.tooltip().boundingBox())!;
           expect(tip.y).toBeGreaterThanOrEqual(0);
           expect(tip.y + tip.height).toBeLessThanOrEqual(761);
         });
-        await when("pressing Esc", () => page.keyboard.press("Escape"));
       }
     });
   }
@@ -141,12 +143,14 @@ test.describe("Parameter help and highlighting", () => {
       return Visualizer.open(page);
     });
     for (const param of PARAMS) {
-      await when(`hovering the name ${param}`, () => v.settings.name(param).hover());
+      await when(`pressing Esc and hovering the name ${param}`, async () => {
+        await page.keyboard.press("Escape");
+        await v.settings.name(param).hover();
+      });
       await then(`the tooltip for ${param} is no higher than a third of the screen`, async () => {
         await expect(v.settings.tooltip()).toContainText(param);
         expect((await v.settings.tooltip().boundingBox())!.height).toBeLessThanOrEqual(500 / 3 + 1);
       });
-      await when("pressing Esc", () => page.keyboard.press("Escape"));
     }
   });
 });
