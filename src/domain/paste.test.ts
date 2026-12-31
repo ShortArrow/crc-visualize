@@ -186,3 +186,9 @@ describe("readCrc: a CRC given as one number or as its bytes", () => {
     expect(readCrc(" ", 16, E8, "be", 16)).toEqual({ ok: false, error: { code: "notHex" } });
   });
 });
+
+describe("readCrc of a width that is not a multiple of 8 (spec chapter 2, reading a CRC)", () => {
+  it("Given a 9-bit CRC, When two bytes are pasted, Then they are read as its ⌈9/8⌉ = 2 bytes", () => {
+    expect(readCrc("0x01 0x00", 16, E8, "be", 9)).toEqual({ ok: true, value: { value: 0x100n, bytes: [1, 0] } });
+  });
+});

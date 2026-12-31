@@ -229,3 +229,44 @@ describe("diffByte: the Per byte row that holds the first row of your log that d
     expect(diffOf(perByte(SMBUS, CHECK))).toBeUndefined();
   });
 });
+
+describe("matchLog on a 2-byte input and the first number that tells the shift (spec chapter 16, your log)", () => {
+  const bits = bitsFromBytes([0x12, 0x34]);
+  const steps = trace(SMBUS, bits);
+  const register = registerAfterEachBit(SMBUS, bits);
+
+  it("Given 2 bytes, When 2, 3, 16 and 17 numbers are given, Then 2 and 3 count bytes and 16 and 17 count bits, 3 and 17 starting with init", () => {
+    const unit = (count: number) => {
+      const r = matchLog(SMBUS, steps, Array<bigint>(count).fill(0n));
+      return r.ok ? [r.value.unit, r.value.rows[0]!.at] : r.error.code;
+    };
+    expect([2, 3, 16, 17].map(unit)).toEqual([
+      ["byte", 0],
+      ["byte", "init"],
+      ["bit", 0],
+      ["bit", "init"],
+    ]);
+  });
+  it("Given 2 bytes, When 5 numbers are given, Then the error tells the input has 2 bytes and 16 bits", () => {
+    expect(matchLog(SMBUS, steps, Array<bigint>(5).fill(0n))).toEqual({
+      ok: false,
+      error: { code: "logCount", got: 5, bytes: 2, bits: 16 },
+    });
+  });
+  it("Given a log of bits whose first difference is bit 8, When the byte is asked for, Then it is byte 1", () => {
+    const log = register.map((v, k) => (k === 8 ? v ^ 1n : v));
+    const r = matchLog(SMBUS, steps, log);
+    expect(r.ok && diffByte(r.value)).toBe(1);
+  });
+
+  const arcBits = bitsFromBytes([0x31, 0x32]);
+  const arcSteps = trace(ARC, arcBits);
+  const left0 = perByte(ARC, arcBits)[0]!;
+
+  it("Given refin = refout = true, When the first number is the right-shift register and the second is wrong, Then the shift is right", () => {
+    const right0 = reflectValue(left0, 16);
+    expect(right0).not.toBe(left0);
+    const r = matchLog(ARC, arcSteps, [right0, 0n]);
+    expect(r.ok && r.value.shift).toBe("right");
+  });
+});
