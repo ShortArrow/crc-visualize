@@ -44,8 +44,9 @@ function pointsOf(steps: readonly Step[], count: number): Readonly<{ unit: "byte
 
 /**
  * Compares your log with the register of steps after each byte or bit, as spec chapter 16 says: its count tells which, and an
- * extra first number is init. With refin = refout = true it is compared as a right shift holds the register when its first number
- * matches that and not the left shift.
+ * extra first number is init. When both refin and refout are true, compare the entire log as a right shift only if, at the first
+ * position where the left- and right-shift values differ, your number equals the right-shift value; otherwise, compare it as a
+ * left shift.
  */
 export function matchLog(
   params: CrcParams,
@@ -58,7 +59,8 @@ export function matchLog(
     return { ok: false, error: { code: "logCount", got: log.length, ...(bits % 8 === 0 ? { bytes: bits / 8 } : {}), bits } };
   const left = found.points.map((p) => registerValue(steps[p.step]!.reg));
   const right = left.map((v) => reflectValue(v, params.width));
-  const shift: Shift = params.refin && params.refout && log[0] === right[0] && log[0] !== left[0] ? "right" : "left";
+  const telling = left.findIndex((v, i) => v !== right[i]);
+  const shift: Shift = params.refin && params.refout && telling >= 0 && log[telling] === right[telling] ? "right" : "left";
   const computed = shift === "right" ? right : left;
   const rows = found.points.map((p, i) => ({ ...p, yours: log[i]!, computed: computed[i]!, ok: log[i] === computed[i] }));
   const firstDiff = rows.findIndex((r) => !r.ok);
