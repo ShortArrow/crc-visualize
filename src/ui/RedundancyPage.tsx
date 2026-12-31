@@ -189,7 +189,7 @@ function WordGrid({ generator, received }: Readonly<{ generator: Generator; rece
         {Array.from({ length: 2 ** n }, (_, v) => (
           <span
             key={v}
-            className={`word-dot ${codewords.has(v) ? "codeword" : ""} ${v === received ? "received" : ""}`}
+            className={`word-dot ${codewords.has(v ^ 1) ? "codeword" : ""} ${v === received ? "received" : ""}`}
             title={valueBinary(v, n)}
           />
         ))}
