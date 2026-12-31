@@ -215,7 +215,6 @@ export const de: Messages = {
     toggleBit: (n: number) => `Haltepunkt auf Bit ${n} setzen oder entfernen`,
   },
   help: {
-    idle: "Fahre mit der Maus über eine Einstellung oder einen Parameter im Code, um Namen und Beschreibung zu sehen.",
     aliases: (list: string) => `Auch genannt: ${list}`,
     reflectedPoly: (hex: string) => `Gespiegelte Form (der Wert in rechtsschiebenden Implementierungen): ${hex}`,
     shiftRight: "refin und refout sind beide true, daher lässt sich der CRC rechtsschiebend (ab dem LSB) berechnen",

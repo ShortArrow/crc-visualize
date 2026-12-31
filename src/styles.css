@@ -1647,28 +1647,20 @@ button.bp-gutter.bp-off::before {
 
 /* パラメータの説明 */
 .param-help {
-  display: grid;
-  margin-top: 8px;
+  position: fixed;
+  z-index: 40;
+  box-sizing: border-box;
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-left: 3px solid var(--param);
   border-radius: 6px;
   background: var(--panel);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 35%);
   font-size: 0.85rem;
   line-height: 1.6;
-}
-
-.param-help > * {
-  grid-area: 1 / 1;
-}
-
-.param-help > :not(.current) {
-  visibility: hidden;
-}
-
-.param-help.idle {
-  color: var(--muted);
-  border-left-color: var(--border);
+  max-height: var(--tip-room, 100vh);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
 }
 
 .param-help-head {
@@ -3831,16 +3823,9 @@ button.bit-cell:hover {
   }
 }
 
-/*
- * On a short screen the help pane stays at the bottom of the settings section while the settings panel scrolls, at most a third of the
- * screen high so it leaves the fields above it in view; a longer description scrolls inside it
- */
-.short .param-help {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  max-height: 33vh;
-  overflow-y: auto;
+/* On a short screen a longer tooltip scrolls inside a third of the screen. The tooltip is drawn outside the app. */
+body:has(.short) .param-help {
+  max-height: min(33vh, var(--tip-room, 100vh));
 }
 
 .panel-tab-row {

@@ -202,7 +202,6 @@ export const zh: Messages = {
     toggleBit: (n: number) => `切换 bit ${n} 的断点`,
   },
   help: {
-    idle: "将鼠标移到设置项或代码中的参数上，即可显示其名称和说明。",
     aliases: (list: string) => `别名：${list}`,
     reflectedPoly: (hex: string) => `反转表示（右移实现中写的值）：${hex}`,
     shiftRight: "refin 和 refout 都为 true，因此可用右移（从 LSB 处理）的实现计算",

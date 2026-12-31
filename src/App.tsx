@@ -33,7 +33,8 @@ import { TablePage } from "./ui/TablePage";
 import { CurrentSettingsSidebar } from "./ui/CurrentSettingsSidebar";
 import { GeneratorSidebar, generatorStatus } from "./ui/GeneratorSidebar";
 import { NarrowPage, NarrowSidebar } from "./ui/NarrowPage";
-import { ParamHelp } from "./ui/ParamHelp";
+import { FieldTip } from "./ui/FieldTip";
+import { useFieldTip } from "./ui/useFieldTip";
 import type { ParamFocus } from "./ui/paramFocus";
 import type { FieldName } from "./ui/paramInfo";
 import { parseRoute, type Route } from "./ui/route";
@@ -105,6 +106,7 @@ function Screen({ restored, locale, onLocale }: ScreenProps) {
   const [focused, setFocused] = useState<ParamName | undefined>(undefined);
   const focus: ParamFocus = { focused, onFocus: setFocused };
   const [hoveredField, setHoveredField] = useState<FieldName | undefined>(undefined);
+  const tip = useFieldTip();
   const config = useMemo(() => parseConfig(form), [form]);
   const shown = useLastValid(config);
   const preset = config.ok ? findPreset(config.params) : undefined;
@@ -124,6 +126,7 @@ function Screen({ restored, locale, onLocale }: ScreenProps) {
         onChange={setForm}
         focus={focus}
         onFieldHover={setHoveredField}
+        tip={tip}
       />
       {config.ok ? <p className="config-crc">crc = {valueHex(crcOf(config.params, config.bits), config.params.width)}</p> : null}
       <FramePanel
@@ -132,8 +135,15 @@ function Screen({ restored, locale, onLocale }: ScreenProps) {
         rangeError={config.ok ? undefined : config.errors.range}
         onChange={setForm}
         onFieldHover={setHoveredField}
+        tip={tip}
       />
-      <ParamHelp topic={focused ?? hoveredField} params={config.ok ? config.params : undefined} />
+      <FieldTip
+        target={tip.target}
+        params={config.ok ? config.params : undefined}
+        onEnter={tip.keep}
+        onLeave={tip.leave}
+        onClose={tip.close}
+      />
     </>
   );
   const frame =
@@ -280,7 +290,7 @@ type VisualizerProps = Readonly<{
   /** Whether the input field is under the mouse or focus, which highlights the input stream. */
   inputHovered: boolean;
   layout: PaneLayout;
-  /** The settings panel and the description pane, shown in the Settings section of the sidebar. */
+  /** The settings panel and the tooltips, shown in the Settings section of the sidebar. */
   settings: ReactNode;
   breakpoints: readonly Breakpoint[];
   /** What is pasted into the Compare section; it stays when the settings change. */

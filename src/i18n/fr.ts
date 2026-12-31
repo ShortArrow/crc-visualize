@@ -217,7 +217,6 @@ export const fr: Messages = {
     toggleBit: (n: number) => `Placer ou retirer un point d’arrêt sur le bit ${n}`,
   },
   help: {
-    idle: "Survolez un paramètre des réglages ou du code pour afficher son nom et sa description.",
     aliases: (list: string) => `Autres noms : ${list}`,
     reflectedPoly: (hex: string) => `Forme reflétée (la valeur écrite dans les implémentations à décalage à droite) : ${hex}`,
     shiftRight: "refin et refout valent tous deux true : une implémentation à décalage à droite (depuis le LSB) peut le calculer",

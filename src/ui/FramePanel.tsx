@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useState, type PointerEvent, type FocusEvent, type MouseEvent } from "react";
 import { checkFrame, frameSpan, type CrcField } from "../domain/frames";
 import { readFrames, readWidth, type ConfigError, type ConfigForm } from "../domain/parse";
 import type { CrcParams } from "../domain/trace";
@@ -6,6 +6,7 @@ import { valueHex } from "./format";
 import { useMessages } from "../i18n/I18n";
 import { errorText } from "../i18n/messages";
 import { FIELD_LABELS, type FieldName } from "./paramInfo";
+import type { FieldTipHandlers } from "./useFieldTip";
 
 type Props = Readonly<{
   form: ConfigForm;
@@ -14,6 +15,7 @@ type Props = Readonly<{
   rangeError: ConfigError | undefined;
   onChange: (form: ConfigForm) => void;
   onFieldHover: (field: FieldName | undefined) => void;
+  tip: FieldTipHandlers;
 }>;
 
 const byteHex = (b: number) => b.toString(16).toUpperCase().padStart(2, "0");
@@ -29,7 +31,7 @@ const ORDERS: readonly CrcOrder[] = ["be", "le"];
  * unchecking and checking again brings back the previous order. Dragging across the bytes of any frame sets the range; picking a
  * frame visualizes it. Nothing is shown unless the input is hex.
  */
-export function FramePanel({ form, params, rangeError, onChange, onFieldHover }: Props) {
+export function FramePanel({ form, params, rangeError, onChange, onFieldHover, tip }: Props) {
   const m = useMessages();
   const [anchor, setAnchor] = useState<number | undefined>(undefined);
   const [lastOrder, setLastOrder] = useState<CrcOrder>(form.crcField === "none" ? "be" : form.crcField);
@@ -65,17 +67,29 @@ export function FramePanel({ form, params, rangeError, onChange, onFieldHover }:
     if (cell?.dataset.byte !== undefined) setRange(anchor, Number(cell.dataset.byte));
   };
   const hover = (field: FieldName) => ({
-    onMouseEnter: () => onFieldHover(field),
-    onMouseLeave: () => onFieldHover(undefined),
-    onFocus: () => onFieldHover(field),
-    onBlur: () => onFieldHover(undefined),
+    onMouseEnter: (e: MouseEvent<HTMLElement>) => {
+      onFieldHover(field);
+      tip.field(field).onMouseEnter(e);
+    },
+    onMouseLeave: () => {
+      onFieldHover(undefined);
+      tip.field(field).onMouseLeave();
+    },
+    onFocus: (e: FocusEvent<HTMLElement>) => {
+      onFieldHover(field);
+      tip.field(field).onFocus(e);
+    },
+    onBlur: (e: FocusEvent<HTMLElement>) => {
+      onFieldHover(undefined);
+      tip.field(field).onBlur(e);
+    },
   });
 
   return (
     <div className="frames">
       <div className="frame-layout config">
         <label className={rangeError ? "invalid" : ""} data-field="range" {...hover("range")}>
-          <span>{FIELD_LABELS.range}</span>
+          <span {...tip.name("range")}>{FIELD_LABELS.range}</span>
           <span className="frame-range">
             <input
               data-range="from"
@@ -96,7 +110,7 @@ export function FramePanel({ form, params, rangeError, onChange, onFieldHover }:
           {rangeError ? <small className="error">{errorText(m, rangeError)}</small> : null}
         </label>
         <div className="crc-in-input-field" data-field="crcField" {...hover("crcField")}>
-          <span>{FIELD_LABELS.crcField}</span>
+          <span {...tip.name("crcField")}>{FIELD_LABELS.crcField}</span>
           <label className="check-field">
             <input
               type="checkbox"

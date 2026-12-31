@@ -215,7 +215,6 @@ export const es: Messages = {
     toggleBit: (n: number) => `Poner o quitar un punto de interrupción en el bit ${n}`,
   },
   help: {
-    idle: "Pasa el ratón sobre un ajuste o un parámetro del código para ver su nombre y descripción.",
     aliases: (list: string) => `También llamado: ${list}`,
     reflectedPoly: (hex: string) =>
       `Forma reflejada (el valor que se escribe en implementaciones con desplazamiento a la derecha): ${hex}`,
