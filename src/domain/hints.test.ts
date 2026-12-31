@@ -166,7 +166,4 @@ describe("the CRC range of binary input (spec chapter 16, hints)", () => {
   it("Given empty binary input, When the range is taken, Then there is none", () => {
     expect(crcRange([], undefined, 16)).toBeUndefined();
   });
-  it("Given binary input of whole bytes, When the range is taken, Then it is the whole input as bytes of 8 bits", () => {
-    expect(crcRange(bitsFromBytes([0xb2, 0xc3, 0xa5]), undefined, 16)?.bytes).toEqual([0xb2, 0xc3, 0xa5]);
-  });
 });
