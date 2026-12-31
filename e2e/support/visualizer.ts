@@ -714,7 +714,8 @@ export class Visualizer {
     /** The generator polynomial shown under the poly field. */
     generator: () => this.page.locator('label[data-param="poly"] .generator'),
     /** The name of a field, where hovering shows its tooltip. */
-    name: (field: string) => this.page.locator(`:is([data-param="${field}"], [data-field="${field}"]) > span:first-child`),
+    name: (field: string) =>
+      this.page.locator(`.config :is([data-param="${field}"], [data-field="${field}"]) > span:first-child`),
     tooltip: () => this.page.getByRole("tooltip"),
     speedMode: () => this.page.getByTitle("速度モード"),
     rate: () => this.page.getByTitle("速度倍率"),

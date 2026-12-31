@@ -146,6 +146,7 @@ for (const screen of SCREENS) {
         await then("the setting and its tooltip are in view", () =>
           allInView(page, { setting: v.settings.param("poly"), help: v.settings.tooltip() }),
         );
+        await when("pressing Esc", () => page.keyboard.press("Escape"));
       }
       await when("pasting into your crc the CRC of CRC-16/KERMIT, 0x2189, with its bytes swapped", async () => {
         if (!(await v.workbench.sidebar().isVisible())) await v.workbench.sidebarToggle().click();

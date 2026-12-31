@@ -53,7 +53,10 @@ test.describe("Parameter help and highlighting", () => {
     });
     await when("hovering the name preset", () => v.settings.name("preset").hover());
     await then("the tooltip shows the Japanese name for preset", () => expect(v.settings.tooltip()).toContainText("プリセット"));
-    await when("hovering the name input mode", () => v.settings.name("inputMode").hover());
+    await when("pressing Esc and hovering the name input mode", async () => {
+      await page.keyboard.press("Escape");
+      await v.settings.name("inputMode").hover();
+    });
     await then("the tooltip shows the Japanese name for input mode", () =>
       expect(v.settings.tooltip()).toContainText("入力形式"),
     );
@@ -74,7 +77,10 @@ test.describe("Parameter help and highlighting", () => {
         await expect(v.settings.tooltip()).toContainText("0xA001");
       },
     );
-    await when("hovering the name refin", () => v.settings.name("refin").hover());
+    await when("pressing Esc and hovering the name refin", async () => {
+      await page.keyboard.press("Escape");
+      await v.settings.name("refin").hover();
+    });
     await then("it notes that this amounts to a right-shift implementation", () =>
       expect(v.settings.tooltip()).toContainText("右送り"),
     );
