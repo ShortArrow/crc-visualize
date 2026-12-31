@@ -66,6 +66,23 @@ test.describe("Redundancy", () => {
     );
   });
 
+  test("in the grid of all sequences, each one is at the position of its value, first bit highest", async ({ page }) => {
+    const r = await given("the redundancy page for x³ + x + 1 is open", () => RedundancyPage.open(page));
+    await then("the dots filled as codewords are at the values that x³ + x + 1 divides", async () => {
+      const divisible = Array.from({ length: 128 }, (_, value) => value).filter((value) => {
+        let rest = value;
+        for (let degree = 6; degree >= 3; degree--) if ((rest >> degree) & 1) rest ^= 0b1011 << (degree - 3);
+        return rest === 0;
+      });
+      await expect.poll(() => r.gridPositions("codeword")).toEqual(divisible);
+    });
+    await when("flipping the first bit of the received sequence", () => r.receivedBit(0).click());
+    await then("the received dot is at the value of the bits now received", async () => {
+      const bits = await r.receivedBits();
+      await expect.poll(() => r.gridPositions("received")).toEqual([parseInt(bits, 2)]);
+    });
+  });
+
   test("changing the generator polynomial removes the error that was made", async ({ page }) => {
     const r = await given("two bits of the received sequence are flipped for x³ + x + 1", async () => {
       const r = await RedundancyPage.open(page);

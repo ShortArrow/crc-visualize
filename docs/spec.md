@@ -42,7 +42,7 @@ In hexadecimal, each line of the input that holds a number is one frame, and eac
 - CRC in input: when the input holds a CRC as well, as a frame received over a link does, that CRC is read. None (the default) when it does not. When it does, it lies right after the range, taking ⌈`width`/8⌉ bytes. `BE` reads it high byte first and `LE` low byte first, and it is compared with the CRC computed over the range.
 - Selected frame: the frame that is visualized, numbered from 0. A number past the last frame selects the last one.
 
-The bits visualized are the CRC range of the selected frame. A byte number that is not an integer of 0 or more is an error on the range, and so is a range or CRC in input that does not fit the selected frame (including an end before the start). The binary and text modes have no frames, and the CRC range is ignored there.
+The bits visualized are the CRC range of the selected frame. A byte number that is not an integer of 0 or more is an error on the range, and so is a range or CRC in input that does not fit the selected frame (including an end before the start). The binary and text modes have no frames, and the CRC range setting is ignored there.
 
 ### Reading pasted text
 
@@ -439,7 +439,7 @@ Shows why a CRC is called a "redundancy" check, with the appended bits and how t
 
 1. What is redundant: the codeword to be sent is laid out in one row, with the message and the CRC in different colours, each labelled with its number of bits. An explanation is added that the CRC is determined by computation from the message and carries no new information, but these extra bits let the receiver check the data.
 2. Codewords are a part of all bit strings: shows by numbers that there are `2^n` strings of `n` bits, of which `2^k` are codewords divisible by `g(x)`, a ratio of `1/2^width`.
-   - When `2^n` is 128 or less (`n` = 5, 7), a diagram is added that lays out all strings in a grid in order of value. Codewords are filled green, and the current received string is shown with a yellow frame.
+   - When `2^n` is 128 or less (`n` = 5, 7), a diagram is added that lays out all strings in a grid in order of value. Codewords are filled green, and the current received string is shown with a yellow frame. Each string is placed at the binary value of its bits, with the first bit highest, and is a codeword when g(x) divides it as a polynomial with the first bit at the highest degree.
    - For any `n`, a diagram is added that lays out the `2^width` CRCs that could follow the received message (`k` bits) in a grid in order of value. Exactly one of them, the CRC of the received message, makes a codeword: it is filled green. The received CRC is shown with a yellow frame. The error is detected exactly when the two differ (this always agrees with the verdict in 3).
    - An explanation is added that the chance of a corrupted string happening to be some codeword is about `1/2^width`, and that a larger `width` makes errors harder to miss.
 3. Break it and check: below the sent codeword, the received string is laid out in one row. Selecting a bit of the received string flips it (inserts an error; selecting it again restores it).
@@ -638,7 +638,7 @@ Which hints each value gets:
 | `your check` on the Check page               | 1 to 5 and 7 (7 as a CRC of `123456789`)                                                      |
 | The first index of `your table` that differs | 1 and 2, as no final XOR goes into table T                                                    |
 
-The hints are listed under the two values in binary; for `your log`, under the note of the first row that differs. In binary and text input the CRC range is the whole input, so 6 tries only the ranges that end before the end of the input, and only when the input is whole bytes. A range is never shorter than one byte. Of 6, the earlier ends are listed before the later ones, the nearer first, and of 7, the presets in catalogue order.
+The hints are listed under the two values in binary; for `your log`, under the note of the first row that differs. In binary and text input, the CRC range is the whole input, with the input bits taken 8 at a time in input order and the first bit of each 8 as the most significant bit of the byte, so 6 tries only the ranges that end before the end of the input, and only when the input is whole bytes. A range is never shorter than one byte. When the input is empty, there is no CRC range, so 6 is not tried. Of 6, the earlier ends are listed before the later ones, the nearer first, and of 7, the presets in catalogue order.
 
 For `your check` on the Narrow down page, hints 1 to 5 are tried only when no preset matches it as it is, each with the `width` and `xorout` of the preset, for the presets of `width` 8 or more that the value fits in. After the ✗, each hint that some preset would match is listed in the order above, with those presets.
 

@@ -41,6 +41,17 @@ export class RedundancyPage {
     return this.root.locator(`.word-grid .word-dot${kind ? `.${kind}` : ""}`);
   }
 
+  /** The 0-based positions, in reading order, of the dots of the grid that are of kind. */
+  gridPositions(kind: "codeword" | "received"): Promise<number[]> {
+    return this.gridDots().evaluateAll((dots, name) => dots.flatMap((dot, i) => (dot.classList.contains(name) ? [i] : [])), kind);
+  }
+
+  /** The received sequence as a string of bits, highest degree first. */
+  async receivedBits(): Promise<string> {
+    const cells = await this.root.locator(".received-row .bit-cell").allTextContents();
+    return cells.map((cell) => cell.trim()).join("");
+  }
+
   /** The cells of the strip of CRCs that could follow the received message. Given kind, only the one fitting it or the one received. */
   stripCells(kind?: "fitting" | "received"): Locator {
     return this.root.locator(`.crc-strip .strip-cell${kind ? `.${kind}` : ""}`);
