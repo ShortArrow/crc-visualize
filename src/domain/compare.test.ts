@@ -270,3 +270,31 @@ describe("matchLog on a 2-byte input and the first number that tells the shift (
     expect(r.ok && r.value.shift).toBe("right");
   });
 });
+
+describe("the shift is decided by the first number that tells left from right (spec chapter 16, your log)", () => {
+  const rightOf = (values: readonly bigint[]) => values.map((v) => reflectValue(v, 16));
+  const shiftAndDiff = (bytes: readonly number[], log: readonly bigint[]) => {
+    const r = matchLog(ARC, trace(ARC, bitsFromBytes([...bytes])), log);
+    return r.ok && { shift: r.value.shift, firstDiff: r.value.firstDiff };
+  };
+  const bytes = [0x31, 0x32];
+  const left = perByte(ARC, bitsFromBytes(bytes));
+
+  it("Given a right-shift log that starts with init 0, When matched, Then it is compared as a right shift and every number matches", () => {
+    expect(shiftAndDiff(bytes, [0n, ...rightOf(left)])).toEqual({ shift: "right", firstDiff: undefined });
+  });
+  it("Given a left-shift log that starts with init 0, When matched, Then it is compared as a left shift and every number matches", () => {
+    expect(shiftAndDiff(bytes, [0n, ...left])).toEqual({ shift: "left", firstDiff: undefined });
+  });
+  it("Given a right-shift log without init whose first register is 0, When matched, Then it is compared as a right shift", () => {
+    const zeroFirst = [0x00, 0x31];
+    const log = rightOf(perByte(ARC, bitsFromBytes(zeroFirst)));
+    expect(shiftAndDiff(zeroFirst, log)).toEqual({ shift: "right", firstDiff: undefined });
+  });
+  it("Given no number that differs between the two, When matched, Then the left shift is shown", () => {
+    expect(shiftAndDiff([0x00, 0x00], [0n, 0n])).toEqual({ shift: "left", firstDiff: undefined });
+  });
+  it("Given a deciding number that matches neither, When matched, Then the left shift is shown", () => {
+    expect(shiftAndDiff(bytes, [0n, 1n, 0n])).toEqual({ shift: "left", firstDiff: 1 });
+  });
+});
