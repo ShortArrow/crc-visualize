@@ -82,15 +82,20 @@ test.describe("Comparing your table on the Table page", () => {
       crc = ((crc << 8) & 0xffff) ^ table[index]!;
       log.push(crc);
     }
-    expect(indexes[0]).not.toBe(indexes[8]);
-    const before = await t.usedCell().getAttribute("data-index");
+    expect(indexes[3]).not.toBe(indexes[0]);
     const logField = page.locator('.compare-card label[data-field="yourLog"] textarea');
+    await when("pasting crc after each byte with the 4th changed", () =>
+      logField.fill(asC(log.slice(1).map((v, i) => (i === 3 ? v ^ 1 : v)))),
+    );
+    await then("table T shows the index byte 3 looks up", () =>
+      expect(t.usedCell()).toHaveAttribute("data-index", String(indexes[3])),
+    );
     await when("pasting crc before and after each byte with the one before the first byte changed", () =>
       logField.fill(asC(log.map((v, i) => (i === 0 ? v ^ 1 : v)))),
     );
-    await then("the first row is marked, and table T still shows the index it showed", async () => {
+    await then("the first row is marked, and table T still shows the index of byte 3", async () => {
       await expect(page.locator(".compare-card .compare-log tr.first-diff th")).toBeVisible();
-      await expect(t.usedCell()).toHaveAttribute("data-index", String(before));
+      await expect(t.usedCell()).toHaveAttribute("data-index", String(indexes[3]));
     });
   });
 });
