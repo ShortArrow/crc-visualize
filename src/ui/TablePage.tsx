@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from "react";
+import { diffByte } from "../domain/compare";
 import { crcOf } from "../domain/equivalence";
 import type { ConfigResult } from "../domain/parse";
 import {
@@ -58,7 +59,7 @@ export function TablePage({
     config.ok && diff?.firstDiff !== undefined && diff.shift === tableDirection(config.params) ? diff.firstDiff.index : undefined;
   const run = config.ok ? tableRun(config.params, config.bits) : undefined;
   const log = config.ok ? readTableLog(config.params, run, compare) : undefined;
-  const logDiff = log?.ok && log.value.firstDiff !== undefined ? log.value.rows[log.value.firstDiff]!.step : undefined;
+  const logDiff = log?.ok ? diffByte(log.value) : undefined;
   return (
     <div className="table-page">
       <h2>{m.table.heading}</h2>
