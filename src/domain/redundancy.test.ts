@@ -96,3 +96,19 @@ describe("redundancy", () => {
     },
   );
 });
+
+describe("the codeword grid (spec chapter 11, Redundancy)", () => {
+  const divides = (value: number, { width, poly }: Generator) => {
+    const g = (1 << width) | poly;
+    let rest = value;
+    for (let d = 31 - Math.clz32(rest); rest !== 0 && d >= width; d = rest === 0 ? 0 : 31 - Math.clz32(rest))
+      rest ^= g << (d - width);
+    return rest === 0;
+  };
+  it.each(GENERATORS.filter((g) => period(g) <= 7))(
+    "Given generator polynomial %o, When the codeword values are read as polynomials with the highest bit first, Then each is divisible by g(x)",
+    (g) => {
+      expect([...codewordValues(g)].every((v) => divides(v, g))).toBe(true);
+    },
+  );
+});

@@ -270,3 +270,11 @@ describe("matchLog on a 2-byte input and the first number that tells the shift (
     expect(r.ok && r.value.shift).toBe("right");
   });
 });
+
+describe("the shift when the first number matches both (spec chapter 16, your log)", () => {
+  it("Given refin = refout = true and a first number the same read either way, When the log is matched, Then the left shift is shown", () => {
+    const bits = bitsFromBytes([0x00, 0x31]);
+    const r = matchLog(ARC, trace(ARC, bits), [0n, 1n]);
+    expect(r.ok && r.value.shift).toBe("left");
+  });
+});
