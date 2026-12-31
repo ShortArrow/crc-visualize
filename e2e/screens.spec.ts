@@ -141,10 +141,10 @@ for (const screen of SCREENS) {
       if (!phone) {
         await when("hovering over the poly setting, after opening the sidebar where it starts closed", async () => {
           if (screen.width < 1000) await v.workbench.sidebarToggle().click();
-          await v.settings.param("poly").hover();
+          await v.settings.name("poly").hover();
         });
         await then("the setting and the help pane are in view", () =>
-          allInView(page, { setting: v.settings.param("poly"), help: v.settings.help() }),
+          allInView(page, { setting: v.settings.param("poly"), help: v.settings.tooltip() }),
         );
       }
       await when("pasting into your crc the CRC of CRC-16/KERMIT, 0x2189, with its bytes swapped", async () => {
