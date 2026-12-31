@@ -74,3 +74,17 @@ describe("checkHints", () => {
     expect(listed.filter((p) => p.params.width === 16)).toEqual([]);
   });
 });
+
+describe("polyMatches with one preset (spec chapter 16, your poly)", () => {
+  const kermit = CATALOGUE.filter((p) => p.name === "CRC-16/KERMIT");
+
+  it("Given one preset matched in the reversed notation, When matching, Then that notation is listed with it", () => {
+    expect(polyMatches(kermit, 0x8408n, 16).others.map((o) => [o.notation, names(o.presets)])).toEqual([
+      ["reversed", ["CRC-16/KERMIT"]],
+    ]);
+  });
+  it("Given a preset matched in normal notation whose poly reads the same reversed, When matching, Then no other notation is tried", () => {
+    const palindrome = { ...kermit[0]!, params: { ...kermit[0]!.params, width: 3, poly: 0b101n } };
+    expect(polyMatches([palindrome], 0b101n, 3).others).toEqual([]);
+  });
+});

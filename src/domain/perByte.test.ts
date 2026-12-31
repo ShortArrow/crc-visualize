@@ -40,3 +40,12 @@ describe("perByte", () => {
     expect(perByte(SMBUS, trace(SMBUS, bits), bits)).toBeUndefined();
   });
 });
+
+describe("perByte on input that is not whole bytes", () => {
+  it("Given 9 bits and 18 bits, When the rows are asked for, Then there are none", () => {
+    const nine = bitsFromBytes([0xaa, 0x80]).slice(0, 9);
+    const eighteen = bitsFromBytes([0xaa, 0x55, 0xc0]).slice(0, 18);
+    expect(perByte(SMBUS, trace(SMBUS, nine), nine)).toBeUndefined();
+    expect(perByte(SMBUS, trace(SMBUS, eighteen), eighteen)).toBeUndefined();
+  });
+});

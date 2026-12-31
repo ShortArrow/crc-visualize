@@ -66,3 +66,14 @@ describe("checkFrame", () => {
     expect(checkFrame(x25, [0x31], layout({ crcField: "be" }))).toBeUndefined();
   });
 });
+
+describe("the CRC field of a frame (spec chapter 2, CRC in input)", () => {
+  const nine: CrcParams = { width: 9, poly: 0x107n, init: 0n, refin: false, refout: false, xorout: 0n };
+
+  it("Given a CRC of 9 bits, When the field is laid out, Then it takes ⌈9/8⌉ = 2 bytes right after the range", () => {
+    expect(frameSpan(5, layout({ crcField: "be" }), nine.width)).toEqual({ from: 0, to: 2, field: { from: 3, to: 4 } });
+  });
+  it("Given bytes after the CRC field, When the field is read, Then only its own bytes are read", () => {
+    expect(checkFrame(x25, [1, 2, 3, 0xaa, 0xbb, 0xcc], layout({ to: 2, crcField: "be" }))?.field).toBe(0xaabbn);
+  });
+});

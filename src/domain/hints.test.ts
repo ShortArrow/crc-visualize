@@ -148,3 +148,16 @@ describe("presetHints", () => {
     expect(presetHints(CATALOGUE, usb.params, other.check, (p) => p.check)).toEqual([]);
   });
 });
+
+describe("a CRC of a width that is not a multiple of 8 (spec chapter 16, hints)", () => {
+  const nine: CrcParams = { width: 9, poly: 0x107n, init: 0n, refin: false, refout: false, xorout: 0n };
+
+  it("Given a 9-bit CRC of ⌈9/8⌉ = 2 bytes, When yours has the bytes of computed in the other order, Then the order hint is offered", () => {
+    expect(valueHints(0x001n, 0x100n, 9, 0n)).toContain("order");
+  });
+  it("Given a 9-bit CRC, When yours is the CRC of the range ending 2 bytes earlier, Then that shift is offered", () => {
+    const bytes = [0x12, 0x34, 0x56, 0x78, 0x9a];
+    const yours = crcOf(nine, bitsFromBytes(bytes.slice(0, 1)));
+    expect(rangeHints(nine, { bytes, from: 0, to: 2, last: 4 }, yours)).toContain(-2);
+  });
+});
