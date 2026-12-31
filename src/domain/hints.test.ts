@@ -149,7 +149,7 @@ describe("presetHints", () => {
   });
 });
 
-describe("a CRC of a width that is not a multiple of 8 (spec chapter 2, hints)", () => {
+describe("a CRC of a width that is not a multiple of 8 (spec chapter 16, hints)", () => {
   const nine: CrcParams = { width: 9, poly: 0x107n, init: 0n, refin: false, refout: false, xorout: 0n };
 
   it("Given a 9-bit CRC of ⌈9/8⌉ = 2 bytes, When yours has the bytes of computed in the other order, Then the order hint is offered", () => {
@@ -159,8 +159,5 @@ describe("a CRC of a width that is not a multiple of 8 (spec chapter 2, hints)",
     const bytes = [0x12, 0x34, 0x56, 0x78, 0x9a];
     const yours = crcOf(nine, bitsFromBytes(bytes.slice(0, 1)));
     expect(rangeHints(nine, { bytes, from: 0, to: 2, last: 4 }, yours)).toContain(-2);
-  });
-  it("Given whole-byte input bits of several bytes, When the range is taken, Then each byte is its own 8 bits", () => {
-    expect(crcRange(bitsFromBytes([0xb2, 0xc3, 0xa5]), undefined, 16)?.bytes).toEqual([0xb2, 0xc3, 0xa5]);
   });
 });

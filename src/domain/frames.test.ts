@@ -67,7 +67,7 @@ describe("checkFrame", () => {
   });
 });
 
-describe("a CRC field of a width that is not a multiple of 8 (spec chapter 2, CRC in input)", () => {
+describe("the CRC field of a frame (spec chapter 2, CRC in input)", () => {
   const nine: CrcParams = { width: 9, poly: 0x107n, init: 0n, refin: false, refout: false, xorout: 0n };
 
   it("Given a CRC of 9 bits, When the field is laid out, Then it takes ⌈9/8⌉ = 2 bytes right after the range", () => {
