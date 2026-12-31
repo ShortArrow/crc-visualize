@@ -70,7 +70,9 @@ test.describe("Comparing your table on the Table page", () => {
     );
   });
 
-  test("your log whose crc before the first byte differs leaves the playback where it is", async ({ page }) => {
+  test("your log whose crc before the first byte differs is marked, and the playback moves to the look-up of the first byte", async ({
+    page,
+  }) => {
     const t = await given("the Table page with poly 0x1021 and no reflection over 123456789", () => TablePage.open(page, XMODEM));
     const table = xmodemTable();
     const log: number[] = [0];
@@ -93,9 +95,9 @@ test.describe("Comparing your table on the Table page", () => {
     await when("pasting crc before and after each byte with the one before the first byte changed", () =>
       logField.fill(asC(log.map((v, i) => (i === 0 ? v ^ 1 : v)))),
     );
-    await then("the first row is marked, and table T still shows the index of byte 3", async () => {
-      await expect(page.locator(".compare-card .compare-log tr.first-diff th")).toBeVisible();
-      await expect(t.usedCell()).toHaveAttribute("data-index", String(indexes[3]));
+    await then("the init row is marked, and table T shows the index the first byte looks up", async () => {
+      await expect(page.locator(".compare-card .compare-log tr.first-diff th")).toHaveText("init");
+      await expect(t.usedCell()).toHaveAttribute("data-index", String(indexes[0]));
     });
   });
 });
