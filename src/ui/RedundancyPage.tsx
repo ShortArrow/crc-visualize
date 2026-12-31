@@ -186,7 +186,7 @@ function WordGrid({ generator, received }: Readonly<{ generator: Generator; rece
   return (
     <figure className="word-grid-figure">
       <div className="word-grid" style={style}>
-        {Array.from({ length: 2 ** n }, (_, v) => (
+        {Array.from({ length: 2 ** n }, (_, i) => 2 ** n - 1 - i).map((v) => (
           <span
             key={v}
             className={`word-dot ${codewords.has(v) ? "codeword" : ""} ${v === received ? "received" : ""}`}
