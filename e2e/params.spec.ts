@@ -101,6 +101,29 @@ test.describe("Parameter help and highlighting", () => {
     await then("it is closed", () => expect(v.settings.tooltip()).toHaveCount(0));
   });
 
+  test("passing across a name opens no tooltip, and resting on it for 0.3 seconds does", async ({ page }) => {
+    const v = await given("the page is open with a clock the test moves", async () => {
+      await page.clock.install({ time: 0 });
+      const v = await Visualizer.open(page);
+      await page.clock.pauseAt(60_000);
+      return v;
+    });
+    await when("crossing the name width on the way to its input", async () => {
+      await v.settings.name("width").hover();
+      await page.clock.runFor(200);
+      await v.settings.param("width").locator("input").hover();
+      await page.clock.runFor(1_000);
+    });
+    await then("no tooltip is shown", () => expect(v.settings.tooltip()).toHaveCount(0));
+    await when("resting on the name width", async () => {
+      await v.settings.name("width").hover();
+      await page.clock.runFor(300);
+    });
+    await then("the tooltip describes width", () => expect(v.settings.tooltip()).toContainText("width"));
+    await when("clicking the tooltip", () => v.settings.tooltip().click());
+    await then("it is closed", () => expect(v.settings.tooltip()).toHaveCount(0));
+  });
+
   for (const width of [1024, 1600]) {
     test(`at a width of ${width}px every parameter's tooltip lies inside the window`, async ({ page }) => {
       const v = await given(`the page is open at a width of ${width}px`, async () => {
