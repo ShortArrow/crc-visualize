@@ -180,7 +180,7 @@ test.describe("Parameter help and highlighting", () => {
 
 test.describe("Reading a tooltip without a mouse", () => {
   for (const { width, height } of [
-    { width: 320, height: 500 },
+    { width: 320, height: 360 },
     { width: 1024, height: 360 },
   ]) {
     test(`at ${width}×${height}, PageDown and PageUp scroll a long tooltip from the focused field`, async ({ page }) => {
