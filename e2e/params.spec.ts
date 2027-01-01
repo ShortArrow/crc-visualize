@@ -241,6 +241,18 @@ test.describe("Reading a tooltip without a mouse", () => {
     await then("the tooltip describes poly", () => expect(v.settings.tooltip()).toContainText("poly"));
   });
 
+  test("clicking into a field whose tooltip the pointer opened describes the control", async ({ page }) => {
+    const v = await given("the pointer has opened the tooltip of width", async () => {
+      const v = await Visualizer.open(page);
+      await v.settings.name("width").hover();
+      await expect(v.settings.tooltip()).toContainText("width");
+      return v;
+    });
+    const input = v.settings.param("width").locator("input");
+    await when("clicking into its input", () => input.click());
+    await then("the input is described by the tooltip", () => expect(input).toHaveAccessibleDescription(/width/));
+  });
+
   for (const close of ["Esc", "a click"]) {
     test(`closing a tooltip with ${close} lets the pointer open none where it rests`, async ({ page }) => {
       const v = await given("the tooltip of xorout lies over the name init, with the pointer there", async () => {
