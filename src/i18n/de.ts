@@ -275,7 +275,7 @@ export const de: Messages = {
     range: {
       title: "CRC-Bereich",
       summary:
-        "Die Bytes, über die der CRC berechnet wird, als Bytenummer ab 0 am Anfang jedes Rahmens, beide Enden eingeschlossen. Ohne Ende reicht er bis zum Rahmenende (vor dem crc in input, falls vorhanden). Auch durch Ziehen über die Bytes eines Rahmens wählbar.",
+        "Die Bytes, über die der CRC berechnet wird, als Bytenummer ab 0 am Anfang jedes Rahmens, beide Enden eingeschlossen. Ohne Ende reicht er bis zum Rahmenende (vor dem crc in input, wenn es aktiviert ist). Auch durch Ziehen über die Bytes eines Rahmens wählbar.",
     },
     crcField: {
       title: "CRC in der Eingabe",

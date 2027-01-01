@@ -278,7 +278,7 @@ export const es: Messages = {
     range: {
       title: "Rango CRC",
       summary:
-        "Los bytes sobre los que se calcula el CRC, por número de byte desde 0 al inicio de cada trama, ambos extremos incluidos. Sin final, llega al final de la trama (antes de crc in input si lo hay). También se elige arrastrando sobre los bytes de una trama.",
+        "Los bytes sobre los que se calcula el CRC, por número de byte desde 0 al inicio de cada trama, ambos extremos incluidos. Sin final, llega al final de la trama (antes de crc in input si está marcado). También se elige arrastrando sobre los bytes de una trama.",
     },
     crcField: {
       title: "CRC de la entrada",
