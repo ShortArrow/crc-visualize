@@ -178,6 +178,126 @@ test.describe("Parameter help and highlighting", () => {
   });
 });
 
+test.describe("Reading a tooltip without a mouse", () => {
+  for (const { width, height } of [
+    { width: 320, height: 500 },
+    { width: 1024, height: 360 },
+  ]) {
+    test(`at ${width}×${height}, PageDown and PageUp scroll a long tooltip from the focused field`, async ({ page }) => {
+      const scroll = () =>
+        page
+          .getByRole("tooltip")
+          .evaluate((el) => ({ top: el.scrollTop, rest: el.scrollHeight - el.clientHeight - el.scrollTop }));
+      const v = await given("the tooltip of poly, focused by Tab, does not hold all its text", async () => {
+        await page.setViewportSize({ width, height });
+        const v = await Visualizer.open(page);
+        if (!(await v.settings.param("poly").isVisible())) await v.workbench.sidebarToggle().click();
+        await v.settings.param("width").locator("input").focus();
+        await page.keyboard.press("Tab");
+        await expect(v.settings.tooltip()).toContainText("poly");
+        expect((await scroll()).rest).toBeGreaterThan(0);
+        return v;
+      });
+      const input = v.settings.param("poly").locator("input");
+      const value = await input.inputValue();
+      await when("pressing PageDown until nothing is left below", async () => {
+        for (let i = 0; i < 20 && (await scroll()).rest > 1; i++) await page.keyboard.press("PageDown");
+      });
+      await then("the end of the text is shown and the field is as it was", async () => {
+        expect((await scroll()).rest).toBeLessThanOrEqual(1);
+        await expect(input).toHaveValue(value);
+        await expect(input).toBeFocused();
+      });
+      await when("pressing PageUp until the top", async () => {
+        for (let i = 0; i < 20 && (await scroll()).top > 0; i++) await page.keyboard.press("PageUp");
+      });
+      await then("the start of the text is shown", async () => expect((await scroll()).top).toBe(0));
+    });
+  }
+
+  test("F1 shows the focused field's tooltip again, and it describes the control", async ({ page }) => {
+    const v = await given("the tooltip of width is open by keyboard focus", async () => {
+      const v = await Visualizer.open(page);
+      await v.settings.preset().focus();
+      await page.keyboard.press("Tab");
+      await expect(v.settings.tooltip()).toContainText("width");
+      return v;
+    });
+    const input = v.settings.param("width").locator("input");
+    await when("reading the control", () => expect(input).toBeFocused());
+    await then("it is described by the tooltip", () => expect(input).toHaveAccessibleDescription(/width/));
+    await when("pressing Esc", () => page.keyboard.press("Escape"));
+    await then("it is closed and describes nothing", async () => {
+      await expect(v.settings.tooltip()).toHaveCount(0);
+      await expect(input).toHaveAccessibleDescription("");
+    });
+    await when("pressing F1", () => page.keyboard.press("F1"));
+    await then("it is shown again", () => expect(v.settings.tooltip()).toContainText("width"));
+    await when("clicking into the poly input and pressing F1", async () => {
+      await page.keyboard.press("Escape");
+      await v.settings.param("poly").locator("input").click();
+      await page.keyboard.press("F1");
+    });
+    await then("the tooltip describes poly", () => expect(v.settings.tooltip()).toContainText("poly"));
+  });
+
+  for (const close of ["Esc", "a click"]) {
+    test(`closing a tooltip with ${close} lets the pointer open none where it rests`, async ({ page }) => {
+      const v = await given("the tooltip of xorout lies over the name init, with the pointer there", async () => {
+        await page.clock.install({ time: 0 });
+        const v = await Visualizer.open(page);
+        await page.clock.pauseAt(60_000);
+        const name = (await v.settings.name("init").boundingBox())!;
+        await v.settings.name("xorout").hover();
+        await page.clock.runFor(300);
+        const at = { x: name.x + 10, y: name.y + name.height / 2 };
+        const tip = (await v.settings.tooltip().boundingBox())!;
+        expect(tip.y).toBeLessThan(at.y);
+        await page.mouse.move(at.x, at.y);
+        await page.clock.runFor(300);
+        return v;
+      });
+      await when(`closing it with ${close}`, async () => {
+        if (close === "Esc") await page.keyboard.press("Escape");
+        else {
+          await page.mouse.down();
+          await page.mouse.up();
+        }
+        await page.clock.runFor(1_000);
+      });
+      await then("no tooltip is shown", () => expect(v.settings.tooltip()).toHaveCount(0));
+    });
+  }
+});
+
+test.describe("Tooltips on a touch screen", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test("tapping a name, a field or a checkbox shows its tooltip, and tapping the tooltip closes it", async ({ page }) => {
+    const v = await given("the settings are open on a touch screen", async () => {
+      const v = await Visualizer.open(page);
+      if (!(await v.settings.param("poly").isVisible())) await v.workbench.sidebarToggle().tap();
+      return v;
+    });
+    const refin = v.settings.param("refin").locator("input");
+    await when("tapping the name poly", () => v.settings.name("poly").tap());
+    await then("the tooltip describes poly", () => expect(v.settings.tooltip()).toContainText("poly"));
+    await when("tapping the tooltip", () => v.settings.tooltip().tap());
+    await then("it is closed", () => expect(v.settings.tooltip()).toHaveCount(0));
+    await when("tapping the input of xorout", () => v.settings.param("xorout").locator("input").tap());
+    await then("the tooltip describes xorout", () => expect(v.settings.tooltip()).toContainText("xorout"));
+    await when("tapping the tooltip and then the name refin", async () => {
+      await v.settings.tooltip().tap();
+      await expect(refin).not.toBeChecked();
+      await v.settings.name("refin").tap();
+    });
+    await then("refin is checked and the tooltip describes it", async () => {
+      await expect(refin).toBeChecked();
+      await expect(v.settings.tooltip()).toContainText("refin");
+    });
+  });
+});
+
 test.describe("Settings validation and notation", () => {
   test("preset options show the full name with its aliases, so a setting looked up by alias can be selected", async ({
     page,
