@@ -256,7 +256,7 @@ export const zh: Messages = {
     range: {
       title: "CRC 范围",
       summary:
-        "计算 CRC 的字节范围。以每帧开头为 0 的字节序号表示，包含两端。终点留空则到帧末尾（有 CRC 字段时到其前面）。也可以在帧的字节上拖动来选择。",
+        "计算 CRC 的字节范围。以每帧开头为 0 的字节序号表示，包含两端。终点留空则到帧末尾（有 crc in input 时到其前面）。也可以在帧的字节上拖动来选择。",
     },
     crcField: {
       title: "输入中的 CRC",
