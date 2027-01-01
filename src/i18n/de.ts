@@ -58,7 +58,7 @@ export const de: Messages = {
       "reflect+xorout": "würde stimmen, wenn die Bits in width Bits gespiegelt und dann mit xorout XOR-verknüpft würden",
       "reflect+ones": "würde stimmen, wenn die Bits in width Bits gespiegelt und dann mit lauter Einsen XOR-verknüpft würden",
     },
-    rangeHint: (by: number) => `würde stimmen, wenn range des CRC ${Math.abs(by)} Byte ${by < 0 ? "früher" : "später"} endete`,
+    rangeHint: (by: number) => `würde stimmen, wenn der CRC-Bereich ${Math.abs(by)} Byte ${by < 0 ? "früher" : "später"} endete`,
     rowHint: { before: "würde mit der vorigen Zeile stimmen", after: "würde mit der nächsten Zeile stimmen" },
     presetHint: (names: string) => `würde stimmen, wenn mit ${names} berechnet`,
     readAs: {

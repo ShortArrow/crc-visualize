@@ -116,7 +116,7 @@ export const en: Messages = {
     frameTooLong: (max: number) => `A frame is limited to ${max} bytes`,
     refinBytes: "With refin, enter whole bytes (multiples of 8 bits)",
     notIndex: "Enter a byte number as a whole number of 0 or more",
-    outsideFrame: "The range or crc in input does not fit the selected frame",
+    outsideFrame: "The range or the crc in input does not fit the selected frame",
   },
   controls: {
     first: "First (Home)",

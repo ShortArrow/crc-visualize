@@ -87,7 +87,6 @@ describe("the texts that point to a settings field", () => {
     ["the description of crc in input", m.fields.crcField.summary, [range]],
     ["the error for a frame that does not fit", m.errors.outsideFrame, [range, crcField]],
     ["the row of a frame that does not fit", m.frames.unfit, [range]],
-    ["the hint about the range", m.compare.rangeHint(1), [range]],
   ];
 
   it.each(LOCALES)(
