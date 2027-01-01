@@ -277,7 +277,7 @@ export const fr: Messages = {
     range: {
       title: "Plage CRC",
       summary:
-        "Les octets sur lesquels le CRC est calculé, par numéro d’octet depuis 0 au début de chaque trame, bornes incluses. Sans fin, elle va jusqu’à la fin de la trame (avant le champ CRC s’il y en a un). On peut aussi la choisir en glissant sur les octets d’une trame.",
+        "Les octets sur lesquels le CRC est calculé, par numéro d’octet depuis 0 au début de chaque trame, bornes incluses. Sans fin, elle va jusqu’à la fin de la trame (avant crc in input s’il est coché). On peut aussi la choisir en glissant sur les octets d’une trame.",
     },
     crcField: {
       title: "CRC de l’entrée",

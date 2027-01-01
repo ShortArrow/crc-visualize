@@ -274,7 +274,7 @@ export const en: Messages = {
     range: {
       title: "CRC range",
       summary:
-        "The bytes the CRC is computed over, by byte number from 0 at the start of each frame, both ends included. With no end, it runs to the end of the frame (before the CRC field if there is one). Dragging across a frame's bytes also sets it.",
+        "The bytes the CRC is computed over, by byte number from 0 at the start of each frame, both ends included. With no end, it runs to the end of the frame (before the crc in input when it is checked). Dragging across a frame's bytes also sets it.",
     },
     crcField: {
       title: "CRC in input",
