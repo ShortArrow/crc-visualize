@@ -24,9 +24,6 @@ export function useFieldTip() {
   /** The field the focus is in, however it came there. */
   const within = useRef<TipTarget | undefined>(undefined);
   const byKeyOrTouch = useRef(false);
-  /** Where the pointer last was, and where it was when a tooltip last closed, as "x,y". */
-  const pointerAt = useRef("");
-  const closedAt = useRef<string | undefined>(undefined);
   /** Counts focus arrivals: one renders the tooltip again even when nothing else changes, so that it describes the control. */
   const [, setArrivals] = useState(0);
 
@@ -36,7 +33,6 @@ export function useFieldTip() {
     openingFor.current = undefined;
   }, []);
   const close = useCallback(() => {
-    closedAt.current = pointerAt.current;
     keep();
     stay();
     setPointed(undefined);
@@ -65,23 +61,17 @@ export function useFieldTip() {
     const onWindowBlur = () => {
       byKeyOrTouch.current = false;
     };
-    const onMove = (e: PointerEvent) => {
-      pointerAt.current = `${e.clientX},${e.clientY}`;
-    };
     const onPointer = (e: PointerEvent) => {
-      onMove(e);
       byKeyOrTouch.current = e.pointerType === "touch";
     };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("pointerdown", onPointer, true);
-    document.addEventListener("pointermove", onMove, true);
     window.addEventListener("blur", onWindowBlur);
     return () => {
       keep();
       stay();
       document.removeEventListener("keydown", onKey, true);
       document.removeEventListener("pointerdown", onPointer, true);
-      document.removeEventListener("pointermove", onMove, true);
       window.removeEventListener("blur", onWindowBlur);
     };
   }, [close, keep, stay]);
@@ -110,11 +100,8 @@ export function useFieldTip() {
   });
   /** For the field's name, a child of the element holding the field. */
   const name = (topic: HelpTopic) => ({
-    // A move, not an enter: a name that comes to lie under a resting pointer, as when a tooltip closes, opens nothing. A
-    // browser may report a move where the pointer already was, so the place is compared too.
+    // A move, not an enter: a name that comes to lie under a resting pointer, as when a tooltip closes, opens nothing.
     onMouseMove: (e: MouseEvent<HTMLElement>) => {
-      if (closedAt.current === `${e.clientX},${e.clientY}`) return;
-      closedAt.current = undefined;
       const target = { topic, field: e.currentTarget.parentElement! };
       if (openingFor.current === target.field) return;
       stay();

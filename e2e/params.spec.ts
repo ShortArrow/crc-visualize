@@ -255,18 +255,24 @@ test.describe("Reading a tooltip without a mouse", () => {
 
   for (const close of ["Esc", "a click"]) {
     test(`closing a tooltip with ${close} lets the pointer open none where it rests`, async ({ page }) => {
-      const v = await given("the tooltip of xorout lies over the name init, with the pointer there", async () => {
+      const v = await given("the pointer rests on the tooltip of xorout, over a name it covers", async () => {
         await page.clock.install({ time: 0 });
         const v = await Visualizer.open(page);
         await page.clock.pauseAt(60_000);
-        const name = (await v.settings.name("init").boundingBox())!;
         await v.settings.name("xorout").hover();
         await page.clock.runFor(300);
-        const at = { x: name.x + 10, y: name.y + name.height / 2 };
-        const tip = (await v.settings.tooltip().boundingBox())!;
-        expect(tip.y).toBeLessThan(at.y);
-        await page.mouse.move(at.x, at.y);
+        const at = await page.evaluate(() => {
+          for (const name of document.querySelectorAll(".config :is([data-param], [data-field]) > span:first-child")) {
+            const box = name.getBoundingClientRect();
+            const point = { x: box.x + Math.min(box.width, 20) / 2, y: box.y + box.height / 2 };
+            if (document.elementFromPoint(point.x, point.y)?.closest('[role="tooltip"]')) return point;
+          }
+          return null;
+        });
+        expect(at).not.toBeNull();
+        await page.mouse.move(at!.x, at!.y);
         await page.clock.runFor(300);
+        await expect(v.settings.tooltip()).toContainText("xorout");
         return v;
       });
       await when(`closing it with ${close}`, async () => {
