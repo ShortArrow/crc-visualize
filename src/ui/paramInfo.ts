@@ -1,10 +1,10 @@
 import { reflectValue, type CrcParams, type ParamName } from "../domain/trace";
 import type { Messages } from "../i18n/messages";
 
-/** Settings items other than parameters. Item names are shown in English; each language's name and description appear in the description pane. */
+/** Settings items other than parameters. Item names are shown in English; each language's name and description appear in the tooltip. */
 export type FieldName = "preset" | "inputMode" | "input" | "range" | "crcField";
 
-/** Items explained in the description pane. */
+/** Items explained in the tooltip. */
 export type HelpTopic = ParamName | FieldName;
 
 /** Item names in the settings panel. Shown in English in every language. */

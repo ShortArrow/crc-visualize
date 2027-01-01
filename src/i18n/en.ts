@@ -214,7 +214,6 @@ export const en: Messages = {
     toggleBit: (n: number) => `Toggle a breakpoint on bit ${n}`,
   },
   help: {
-    idle: "Hover over a setting or a parameter in the code to see its name and description.",
     aliases: (list: string) => `Also called: ${list}`,
     reflectedPoly: (hex: string) => `Reflected form (the value written in right-shifting implementations): ${hex}`,
     shiftRight: "refin and refout are both true, so a right-shifting (LSB-first) implementation can compute it",

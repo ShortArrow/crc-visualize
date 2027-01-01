@@ -210,7 +210,6 @@ export const ja = {
     toggleBit: (n: number) => `bit ${n} のブレークポイントを付け外し`,
   },
   help: {
-    idle: "設定項目かコードのパラメータにマウスを乗せると、日本語名と説明を表示する。",
     aliases: (list: string) => `別名: ${list}`,
     reflectedPoly: (hex: string) => `反転表記（右送りの実装で書かれる値）: ${hex}`,
     shiftRight: "refin と refout がともに true なので、右送り（LSB から処理する）の実装で計算できる",
