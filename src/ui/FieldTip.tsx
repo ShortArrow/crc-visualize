@@ -61,6 +61,8 @@ export function FieldTip({ target, params, onEnter, onLeave, onClose }: Props) {
       data-param={target.topic}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
+      // A press that does not scroll closes it, which is how a touch screen gets it out of the way.
+      onClick={onClose}
       // Keeps the focus in the field, whose blur would close the tooltip, while the tooltip is pressed or scrolled.
       onMouseDown={(e) => e.preventDefault()}
     >
