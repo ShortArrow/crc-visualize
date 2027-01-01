@@ -309,10 +309,12 @@ test.describe("Tooltips on a touch screen", () => {
       await expect(refin).not.toBeChecked();
       await v.settings.name("refin").tap();
     });
-    await then("refin is checked and the tooltip describes it", async () => {
-      await expect(refin).toBeChecked();
+    await then("the tooltip describes refin and the checkbox is as it was", async () => {
       await expect(v.settings.tooltip()).toContainText("refin");
+      await expect(refin).not.toBeChecked();
     });
+    await when("tapping the checkbox itself", () => refin.tap());
+    await then("it is checked", () => expect(refin).toBeChecked());
   });
 });
 
