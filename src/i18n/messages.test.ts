@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ja } from "./ja";
 import { LOCALES } from "./locale";
+import { FIELD_LABELS } from "../ui/paramInfo";
 import { errorText, MESSAGES } from "./messages";
 
 /** Turns the leaves of a dictionary into a list of "path: type". Functions also carry their argument count. */
@@ -76,4 +77,13 @@ describe("errorText", () => {
   it("Given an error with no position, When turned into text, Then it is the message alone", () => {
     expect(errorText(MESSAGES.en, { code: "notHex" })).toBe("Enter a hexadecimal number");
   });
+});
+
+describe("the description of range", () => {
+  it.each(LOCALES)(
+    "Given the dictionary for language %s, When reading it, Then it calls the field for a CRC in the input by its label",
+    (locale) => {
+      expect(MESSAGES[locale].fields.range.summary).toContain(FIELD_LABELS.crcField);
+    },
+  );
 });
