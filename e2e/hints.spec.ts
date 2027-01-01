@@ -143,7 +143,7 @@ test.describe("The range, row and preset hints", () => {
     await then("the hint says the range would end 2 bytes earlier", async () => {
       const range = page.locator('.compare .compare-hints li[data-hint="range"]');
       await expect(range).toHaveAttribute("data-by", "-2");
-      await expect(range).toHaveText("CRC の範囲が 2 バイト前で終われば一致");
+      await expect(range).toHaveText("CRC の range が 2 バイト前で終われば一致");
     });
   });
 

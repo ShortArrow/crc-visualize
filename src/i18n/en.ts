@@ -116,7 +116,7 @@ export const en: Messages = {
     frameTooLong: (max: number) => `A frame is limited to ${max} bytes`,
     refinBytes: "With refin, enter whole bytes (multiples of 8 bits)",
     notIndex: "Enter a byte number as a whole number of 0 or more",
-    outsideFrame: "The range or the CRC in input does not fit the selected frame",
+    outsideFrame: "The range or crc in input does not fit the selected frame",
   },
   controls: {
     first: "First (Home)",
@@ -269,7 +269,7 @@ export const en: Messages = {
     input: {
       title: "Input",
       summary:
-        "The data to compute the CRC of. Write it in the input mode; it enters the register one bit at a time from the first bit. In hex, each line is one frame, and the CRC range of the selected frame is fed.",
+        "The data to compute the CRC of. Write it according to the input mode; it enters the register one bit at a time from the first bit. In hex, each line is one frame, and the range of the selected frame is fed.",
     },
     range: {
       title: "CRC range",
@@ -279,7 +279,7 @@ export const en: Messages = {
     crcField: {
       title: "CRC in input",
       summary:
-        "Check this when the input holds a CRC as well, as a received frame does. The bytes right after the range, width rounded up to whole bytes, are read as the CRC and compared with the computed one. BE puts the high byte first, LE the low byte first.",
+        "Check this when the input holds a CRC as well, as a received frame does. The bytes right after the range, with width rounded up to whole bytes, are read as the CRC and compared with the computed one. BE puts the high byte first, LE the low byte first.",
     },
   },
   names: {
