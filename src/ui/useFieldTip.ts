@@ -24,6 +24,8 @@ export function useFieldTip() {
   /** The field the focus is in, however it came there. */
   const within = useRef<TipTarget | undefined>(undefined);
   const byKeyOrTouch = useRef(false);
+  /** Whether the last press was a finger's. */
+  const byTouch = useRef(false);
   /** Counts focus arrivals: one renders the tooltip again even when nothing else changes, so that it describes the control. */
   const [, setArrivals] = useState(0);
 
@@ -62,7 +64,8 @@ export function useFieldTip() {
       byKeyOrTouch.current = false;
     };
     const onPointer = (e: PointerEvent) => {
-      byKeyOrTouch.current = e.pointerType === "touch";
+      byTouch.current = e.pointerType === "touch";
+      byKeyOrTouch.current = byTouch.current;
     };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("pointerdown", onPointer, true);
@@ -110,6 +113,13 @@ export function useFieldTip() {
         keep();
         setPointed(target);
       }, OPEN_DELAY_MS);
+    },
+    // On a touch screen a tap on the name is how a description is read, so it must not change a checkbox's setting.
+    onClick: (e: MouseEvent<HTMLElement>) => {
+      const field = e.currentTarget.parentElement!;
+      if (!byTouch.current || !field.querySelector('input[type="checkbox"]')) return;
+      e.preventDefault();
+      setPointed({ topic, field });
     },
     // Off the name before the delay ran out, even onto its own input, the pointer was only passing.
     onMouseLeave: stay,
