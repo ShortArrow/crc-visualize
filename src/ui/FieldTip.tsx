@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { PARAM_NAMES, type CrcParams, type ParamName } from "../domain/trace";
 import { useMessages } from "../i18n/I18n";
@@ -13,6 +13,9 @@ type Props = Readonly<{
   onLeave: () => void;
   onClose: () => void;
 }>;
+
+const TIP_ID = "field-tip";
+const FIELD = "[data-param], [data-field]";
 
 const isParam = (topic: string): topic is ParamName => (PARAM_NAMES as readonly string[]).includes(topic);
 
@@ -37,11 +40,13 @@ export function FieldTip({ target, params, onEnter, onLeave, onClose }: Props) {
       const zoom = Number(document.documentElement.style.zoom) || 1;
       el.style.left = `${panel.left / zoom}px`;
       el.style.width = `${panel.width / zoom}px`;
+      const scrolled = el.scrollTop;
       el.style.removeProperty("--tip-room");
       const { side, room } = tipPlace(field.top / zoom, (window.innerHeight - field.bottom) / zoom, el.offsetHeight);
       el.style.setProperty("--tip-room", `${room}px`);
       el.dataset.side = side;
       el.style.top = `${side === "above" ? field.top / zoom - el.offsetHeight : field.bottom / zoom}px`;
+      el.scrollTop = scrolled;
     };
     place();
     window.addEventListener("resize", place);
@@ -52,9 +57,32 @@ export function FieldTip({ target, params, onEnter, onLeave, onClose }: Props) {
     };
   });
 
+  useLayoutEffect(() => {
+    const control = document.activeElement;
+    if (!target || !control || !target.field.contains(control)) return;
+    control.setAttribute("aria-describedby", TIP_ID);
+    return () => control.removeAttribute("aria-describedby");
+  });
+
+  useEffect(() => {
+    // The focus stays in the field, so the field's keys are what can scroll a text that does not fit.
+    const onKey = (e: KeyboardEvent) => {
+      const el = tip.current;
+      const down = e.key === "PageDown";
+      if ((!down && e.key !== "PageUp") || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!el || el.scrollHeight <= el.clientHeight || !document.activeElement?.closest(FIELD)) return;
+      e.preventDefault();
+      el.scrollBy({ top: down ? el.clientHeight : -el.clientHeight, behavior: "instant" });
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, []);
+
   if (!target) return null;
   return createPortal(
     <div
+      key={target.topic}
+      id={TIP_ID}
       ref={tip}
       role="tooltip"
       className="param-help"
