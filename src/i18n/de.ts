@@ -116,7 +116,7 @@ export const de: Messages = {
     frameTooLong: (max: number) => `Ein Rahmen ist auf ${max} Bytes begrenzt`,
     refinBytes: "Mit refin ganze Bytes eingeben (Vielfache von 8 Bit)",
     notIndex: "Bytenummer als ganze Zahl ab 0 eingeben",
-    outsideFrame: "Bereich oder CRC in der Eingabe passt nicht in den gewählten Rahmen",
+    outsideFrame: "range oder crc in input passt nicht in den gewählten Rahmen",
   },
   controls: {
     first: "Anfang (Home)",
@@ -194,7 +194,7 @@ export const de: Messages = {
     pick: (i: number) => `Rahmen ${i} darstellen`,
     match: "Die berechnete CRC ist gleich der CRC in der Eingabe",
     mismatch: "Die berechnete CRC weicht von der CRC in der Eingabe ab",
-    unfit: "Bereich passt nicht",
+    unfit: "range passt nicht",
   },
   debug: {
     variables: "Variablen",
@@ -270,7 +270,7 @@ export const de: Messages = {
     input: {
       title: "Eingabe",
       summary:
-        "Die Daten, deren CRC berechnet wird. Im Eingabeformat geschrieben; sie gehen Bit für Bit ab dem ersten Bit ins Register. Bei hex ist jede Zeile ein Rahmen, und der CRC-Bereich des gewählten Rahmens wird eingespeist.",
+        "Die Daten, deren CRC berechnet wird. Nach input mode geschrieben, gehen sie Bit für Bit ab dem ersten Bit ins Register. Bei hex ist jede Zeile ein Rahmen, und range des gewählten Rahmens wird eingespeist.",
     },
     range: {
       title: "CRC-Bereich",
@@ -280,7 +280,7 @@ export const de: Messages = {
     crcField: {
       title: "CRC in der Eingabe",
       summary:
-        "Ankreuzen, wenn die Eingabe auch eine CRC enthält, wie ein empfangener Rahmen. Die Bytes direkt nach dem Bereich, width aufgerundet auf ganze Bytes, werden als CRC gelesen und mit der berechneten verglichen. BE beginnt mit dem höchsten, LE mit dem niedrigsten Byte.",
+        "Ankreuzen, wenn die Eingabe auch eine CRC enthält, wie ein empfangener Rahmen. Die Bytes direkt nach range, mit width auf ganze Bytes aufgerundet, werden als CRC gelesen und mit der berechneten verglichen. BE beginnt mit dem höchsten, LE mit dem niedrigsten Byte.",
     },
   },
   names: {

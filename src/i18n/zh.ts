@@ -104,7 +104,7 @@ export const zh: Messages = {
     frameTooLong: (max: number) => `每帧最多 ${max} 字节`,
     refinBytes: "使用 refin 时请按 8 位（整字节）输入",
     notIndex: "字节序号请输入 0 以上的整数",
-    outsideFrame: "范围或输入中的 CRC 超出了所选帧",
+    outsideFrame: "range 或 crc in input 超出了所选帧",
   },
   controls: {
     first: "开头（Home）",
@@ -182,7 +182,7 @@ export const zh: Messages = {
     pick: (i: number) => `可视化帧 ${i}`,
     match: "计算出的 CRC 与输入中的 CRC 相同",
     mismatch: "计算出的 CRC 与输入中的 CRC 不同",
-    unfit: "范围放不下",
+    unfit: "range 放不下",
   },
   debug: {
     variables: "变量",
@@ -251,7 +251,7 @@ export const zh: Messages = {
     },
     input: {
       title: "输入",
-      summary: "要计算 CRC 的数据。按输入格式书写，从第一位开始依次送入寄存器。hex 中每行是一帧，送入所选帧的 CRC 范围。",
+      summary: "要计算 CRC 的数据。按 input mode 书写，从第一位开始依次送入寄存器。hex 中每行是一帧，送入所选帧的 range。",
     },
     range: {
       title: "CRC 范围",
@@ -261,7 +261,7 @@ export const zh: Messages = {
     crcField: {
       title: "输入中的 CRC",
       summary:
-        "像收到的帧那样，输入中也包含 CRC 时勾选。把紧接在范围之后、width 向上取整到字节的字节数作为 CRC 读取，与计算出的 CRC 比较。BE 高字节在前，LE 低字节在前。",
+        "像收到的帧那样，输入中也包含 CRC 时勾选。把紧接在 range 之后、width 向上取整到字节的字节数作为 CRC 读取，与计算出的 CRC 比较。BE 高字节在前，LE 低字节在前。",
     },
   },
   names: {

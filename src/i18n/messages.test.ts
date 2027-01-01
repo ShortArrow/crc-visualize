@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ja } from "./ja";
 import { LOCALES } from "./locale";
 import { FIELD_LABELS } from "../ui/paramInfo";
-import { errorText, MESSAGES } from "./messages";
+import { errorText, MESSAGES, type Messages } from "./messages";
 
 /** Turns the leaves of a dictionary into a list of "path: type". Functions also carry their argument count. */
 function shape(value: unknown, path = ""): string[] {
@@ -79,11 +79,23 @@ describe("errorText", () => {
   });
 });
 
-describe("the description of range", () => {
+describe("the texts that point to a settings field", () => {
+  const { range, crcField, inputMode } = FIELD_LABELS;
+  const pointers = (m: Messages): [string, string, string[]][] => [
+    ["the description of input", m.fields.input.summary, [inputMode, range]],
+    ["the description of range", m.fields.range.summary, [crcField]],
+    ["the description of crc in input", m.fields.crcField.summary, [range]],
+    ["the error for a frame that does not fit", m.errors.outsideFrame, [range, crcField]],
+    ["the row of a frame that does not fit", m.frames.unfit, [range]],
+  ];
+
   it.each(LOCALES)(
-    "Given the dictionary for language %s, When reading it, Then it calls the field for a CRC in the input by its label",
+    "Given the dictionary for language %s, When reading them, Then each calls the field by its label",
     (locale) => {
-      expect(MESSAGES[locale].fields.range.summary).toContain(FIELD_LABELS.crcField);
+      const missing = pointers(MESSAGES[locale]).flatMap(([where, text, labels]) =>
+        labels.filter((label) => !text.includes(label)).map((label) => `${where}: ${label}`),
+      );
+      expect(missing).toEqual([]);
     },
   );
 });

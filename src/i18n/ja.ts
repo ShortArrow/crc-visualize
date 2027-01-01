@@ -112,7 +112,7 @@ export const ja = {
     frameTooLong: (max: number) => `1 フレームは ${max} バイトまでです`,
     refinBytes: "refin を使うときは 8 ビット単位で入れてください",
     notIndex: "バイト番号は 0 以上の整数で入れてください",
-    outsideFrame: "範囲か入力中の CRC が、選んだフレームに収まっていません",
+    outsideFrame: "range か crc in input が、選んだフレームに収まっていません",
   },
   controls: {
     first: "先頭（Home）",
@@ -190,7 +190,7 @@ export const ja = {
     pick: (i: number) => `フレーム ${i} を可視化する`,
     match: "計算した CRC が入力中の CRC と同じ",
     mismatch: "計算した CRC が入力中の CRC と違う",
-    unfit: "範囲が収まらない",
+    unfit: "range が収まらない",
   },
   debug: {
     variables: "変数",
@@ -262,7 +262,7 @@ export const ja = {
     input: {
       title: "入力",
       summary:
-        "CRC を計算するデータ。入力形式に従って書き、先頭のビットから順にレジスタへ投入する。hex では 1 行が 1 フレームになり、選んだフレームの CRC の範囲を投入する。",
+        "CRC を計算するデータ。input mode に従って書き、先頭のビットから順にレジスタへ投入する。hex では 1 行が 1 フレームになり、選んだフレームの range を投入する。",
     },
     range: {
       title: "CRC の範囲",
@@ -272,7 +272,7 @@ export const ja = {
     crcField: {
       title: "入力中の CRC",
       summary:
-        "通信で受け取ったフレームのように、入力に CRC も含まれているときにチェックする。範囲のすぐ後ろの、width を 8 ビット単位に切り上げたバイト数を CRC として読み、計算した CRC と比べる。BE は上位バイトから、LE は下位バイトから並ぶ。",
+        "通信で受け取ったフレームのように、入力に CRC も含まれているときにチェックする。range のすぐ後ろの、width を 8 ビット単位に切り上げたバイト数を CRC として読み、計算した CRC と比べる。BE は上位バイトから、LE は下位バイトから並ぶ。",
     },
   },
   names: {

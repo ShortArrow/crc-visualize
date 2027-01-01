@@ -116,7 +116,7 @@ export const es: Messages = {
     frameTooLong: (max: number) => `Una trama admite como máximo ${max} bytes`,
     refinBytes: "Con refin, introduce bytes completos (múltiplos de 8 bits)",
     notIndex: "Introduce el número de byte como un entero de 0 o más",
-    outsideFrame: "El rango o el CRC de la entrada no cabe en la trama seleccionada",
+    outsideFrame: "El range o el crc in input no caben en la trama seleccionada",
   },
   controls: {
     first: "Inicio (Home)",
@@ -194,7 +194,7 @@ export const es: Messages = {
     pick: (i: number) => `Visualizar la trama ${i}`,
     match: "El CRC calculado es igual al CRC de la entrada",
     mismatch: "El CRC calculado es distinto del CRC de la entrada",
-    unfit: "El rango no cabe",
+    unfit: "El range no cabe",
   },
   debug: {
     variables: "Variables",
@@ -273,7 +273,7 @@ export const es: Messages = {
     input: {
       title: "Entrada",
       summary:
-        "Los datos cuyo CRC se calcula. Se escriben según el formato de entrada y entran en el registro bit a bit desde el primero. En hex, cada línea es una trama, y se introduce el rango CRC de la trama seleccionada.",
+        "Los datos cuyo CRC se calcula. Se escriben según el input mode y entran en el registro bit a bit desde el primero. En hex, cada línea es una trama, y se introduce el range de la trama seleccionada.",
     },
     range: {
       title: "Rango CRC",
@@ -283,7 +283,7 @@ export const es: Messages = {
     crcField: {
       title: "CRC de la entrada",
       summary:
-        "Márcalo cuando la entrada también contiene un CRC, como una trama recibida. Los bytes justo después del rango, width redondeado a bytes enteros, se leen como el CRC y se comparan con el calculado. BE pone primero el byte alto, LE el bajo.",
+        "Márcalo cuando la entrada también contiene un CRC, como una trama recibida. Los bytes justo después del range, con width redondeado a bytes enteros, se leen como el CRC y se comparan con el calculado. BE pone primero el byte alto, LE el bajo.",
     },
   },
   names: {

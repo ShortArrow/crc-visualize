@@ -118,7 +118,7 @@ export const fr: Messages = {
     frameTooLong: (max: number) => `Une trame est limitée à ${max} octets`,
     refinBytes: "Avec refin, saisissez des octets entiers (multiples de 8 bits)",
     notIndex: "Saisissez le numéro d’octet comme un entier de 0 ou plus",
-    outsideFrame: "La plage ou le CRC de l’entrée ne tient pas dans la trame choisie",
+    outsideFrame: "Le range ou le crc in input ne tient pas dans la trame choisie",
   },
   controls: {
     first: "Début (Home)",
@@ -196,7 +196,7 @@ export const fr: Messages = {
     pick: (i: number) => `Visualiser la trame ${i}`,
     match: "Le CRC calculé est égal au CRC de l’entrée",
     mismatch: "Le CRC calculé diffère du CRC de l’entrée",
-    unfit: "La plage ne tient pas",
+    unfit: "Le range ne tient pas",
   },
   debug: {
     variables: "Variables",
@@ -272,7 +272,7 @@ export const fr: Messages = {
     input: {
       title: "Entrée",
       summary:
-        "Les données dont on calcule le CRC. Écrites selon le format d’entrée, elles entrent dans le registre bit par bit à partir du premier. En hex, chaque ligne est une trame, et la plage CRC de la trame choisie est injectée.",
+        "Les données dont on calcule le CRC. Écrites selon l’input mode, elles entrent dans le registre bit par bit à partir du premier. En hex, chaque ligne est une trame, et le range de la trame choisie est injecté.",
     },
     range: {
       title: "Plage CRC",
@@ -282,7 +282,7 @@ export const fr: Messages = {
     crcField: {
       title: "CRC de l’entrée",
       summary:
-        "À cocher quand l’entrée contient aussi un CRC, comme une trame reçue. Les octets juste après la plage, width arrondi à l’octet, sont lus comme CRC et comparés au CRC calculé. BE place l’octet de poids fort en premier, LE celui de poids faible.",
+        "À cocher quand l’entrée contient aussi un CRC, comme une trame reçue. Les octets juste après le range, avec width arrondi à l’octet, sont lus comme le CRC et comparés au CRC calculé. BE place l’octet de poids fort en premier, LE celui de poids faible.",
     },
   },
   names: {
