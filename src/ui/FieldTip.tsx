@@ -15,7 +15,7 @@ type Props = Readonly<{
 }>;
 
 const TIP_ID = "field-tip";
-const FIELD = "[data-param], [data-field]";
+const FIELD = ".config [data-param], .config [data-field]";
 
 const isParam = (topic: string): topic is ParamName => (PARAM_NAMES as readonly string[]).includes(topic);
 
