@@ -1382,10 +1382,6 @@ button.bp-gutter.bp-off::before {
   color: var(--fg);
 }
 
-.code-line.active .note-true {
-  color: #ffbaba;
-}
-
 /* ステップのログ */
 .log {
   display: flex;

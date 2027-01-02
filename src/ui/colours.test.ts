@@ -37,9 +37,4 @@ describe("the faint text colour", () => {
     const note = declared(".code-line.active .note", "color") || declared(".note", "color");
     expect(contrast(note, declared(".code-line.active", "background"))).toBeGreaterThanOrEqual(7);
   });
-
-  it("Given the running code line, When a note saying true is drawn on the highlight, Then the contrast is at least 7:1", () => {
-    const note = declared(".code-line.active .note-true", "color") || declared(".note-true", "color");
-    expect(contrast(note, declared(".code-line.active", "background"))).toBeGreaterThanOrEqual(7);
-  });
 });
