@@ -369,7 +369,7 @@ Each colour has exactly one meaning.
 | Grey   | What is not in use (wires with no value flowing, gates that are not working)         |
 | Green  | The completed CRC                                                                    |
 
-The faint text colour used for notes, counts, legends, and headings has a contrast ratio of at least 7:1 (WCAG 2.2, 1.4.6) at full opacity against both the page background and the panel background. The note on the currently running code line also has at least 7:1 contrast against that line’s highlight; lines shown dimmed because they are not run are excepted.
+The faint text colour used for notes, counts, legends, and headings has a contrast ratio of at least 7:1 (WCAG 2.2, 1.4.6) at full opacity against both the page background and the panel background. The note on the currently running code line also has at least 7:1 contrast against that line's highlight; lines shown dimmed because they are not run are excepted. Faint text on a highlighted table row also has at least 7:1 contrast against that row.
 
 ## 8. Naming page
 
