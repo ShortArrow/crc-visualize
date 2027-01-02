@@ -3,7 +3,7 @@
   --panel: #26282c;
   --border: #393b40;
   --fg: #d4d4d4;
-  --muted: #969ba4;
+  --muted: #b0b5bd;
   --accent: #61afef;
   --hot: #ff5c5c;
   --ok: #4ec98b;
@@ -1376,6 +1376,14 @@ button.bp-gutter.bp-off::before {
 
 .note-true {
   color: var(--hot);
+}
+
+.code-line.active .note {
+  color: var(--fg);
+}
+
+.code-line.active .note-true {
+  color: #ffbaba;
 }
 
 /* ステップのログ */
