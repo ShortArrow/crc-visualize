@@ -3,9 +3,7 @@
   --panel: #26282c;
   --border: #393b40;
   --fg: #d4d4d4;
-  --muted: #7f848e;
-  /* Example text in an empty field: at least 4.5:1 on --bg, which --muted is not */
-  --placeholder: #8b9099;
+  --muted: #b0b5bd;
   --accent: #61afef;
   --hot: #ff5c5c;
   --ok: #4ec98b;
@@ -573,7 +571,7 @@ button.bp-gutter.bp-off::before {
 
 .compare input::placeholder,
 .compare textarea::placeholder {
-  color: var(--placeholder);
+  color: var(--muted);
   opacity: 1;
 }
 
@@ -1378,6 +1376,10 @@ button.bp-gutter.bp-off::before {
 
 .note-true {
   color: var(--hot);
+}
+
+.code-line.active .note {
+  color: var(--fg);
 }
 
 /* ステップのログ */
@@ -3607,6 +3609,10 @@ button.bit-cell:hover {
   color: var(--muted);
 }
 
+.phone .param-table tr.target td[data-label]::before {
+  color: var(--fg);
+}
+
 /* The two cyclic rings share one row, so both stay in view above the dock while the codeword is rotated */
 .phone .cyclic-rings > figure {
   flex: 1 1 0;
@@ -3944,6 +3950,7 @@ body:has(.short) .param-help {
 
 .compare-log tr.first-diff,
 .byte-log tr.first-diff {
+  color: var(--fg);
   background: rgb(255 92 92 / 0.12);
 }
 
