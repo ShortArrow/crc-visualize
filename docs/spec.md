@@ -369,6 +369,8 @@ Each colour has exactly one meaning.
 | Grey   | What is not in use (wires with no value flowing, gates that are not working)         |
 | Green  | The completed CRC                                                                    |
 
+The faint text colour used for notes, counts, legends, and headings has a contrast ratio of at least 4.5:1 (WCAG 2.2, 1.4.3) against both the page background and the panel background.
+
 ## 8. Naming page
 
 Shows how presets are named and how parameter names differ, with diagrams and tables.
