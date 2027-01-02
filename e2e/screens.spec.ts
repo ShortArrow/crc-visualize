@@ -569,6 +569,44 @@ for (const screen of SCREENS.filter((s) => tierOf(s) !== "phone")) {
         });
       });
 
+    if (short || screen.width < 1000)
+      test(`${on}, with a 64-bit CRC the long values wrap inside the variables, and neither they nor the code are drawn over the other`, async ({
+        page,
+      }) => {
+        const v = await given("the visualizer is open with CRC-64/ECMA-182", () => Visualizer.open(page, WIDE));
+        await then(
+          "no text of the code crosses a text of the variables, and every value stays within the variables",
+          async () => {
+            await expect(v.workbench.panelVariables()).toBeVisible();
+            const drawn = await page.locator(".panel > .software").evaluate((tab) => {
+              const textBoxes = (root: Element) => {
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+                const boxes: DOMRect[] = [];
+                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                  if (!node.textContent?.trim()) continue;
+                  const range = document.createRange();
+                  range.selectNodeContents(node);
+                  boxes.push(...range.getClientRects());
+                }
+                return boxes;
+              };
+              const pane = tab.querySelector(".variables-pane")!;
+              const code = textBoxes(tab.querySelector(".code")!);
+              const variables = textBoxes(pane);
+              const edge = Math.min(pane.getBoundingClientRect().right, tab.getBoundingClientRect().right);
+              return {
+                crossing: variables.filter((a) =>
+                  code.some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1),
+                ).length,
+                past: Math.max(...variables.map((a) => a.right)) - edge,
+              };
+            });
+            expect(drawn.crossing, "texts of the variables crossed by code").toBe(0);
+            expect(drawn.past, "pixels of the widest value past the variables").toBeLessThanOrEqual(1);
+          },
+        );
+      });
+
     if (!docking)
       test(`${on}, the cyclic page stacks the rings on the left with the controls to their right when the editor area is upright`, async ({
         page,
