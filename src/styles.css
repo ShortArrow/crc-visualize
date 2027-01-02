@@ -3609,6 +3609,10 @@ button.bit-cell:hover {
   color: var(--muted);
 }
 
+.phone .param-table tr.target td[data-label]::before {
+  color: var(--fg);
+}
+
 /* The two cyclic rings share one row, so both stay in view above the dock while the codeword is rotated */
 .phone .cyclic-rings > figure {
   flex: 1 1 0;
@@ -3946,6 +3950,7 @@ body:has(.short) .param-help {
 
 .compare-log tr.first-diff,
 .byte-log tr.first-diff {
+  color: var(--fg);
   background: rgb(255 92 92 / 0.12);
 }
 
