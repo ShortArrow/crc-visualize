@@ -1354,6 +1354,11 @@ button.bp-gutter.bp-off::before {
   flex: none;
 }
 
+.line-body {
+  display: flex;
+  gap: 12px;
+}
+
 .code-line .ln {
   width: 2ch;
   text-align: right;
@@ -3820,6 +3825,24 @@ button.bit-cell:hover {
 
 .software-body > .variables-pane h2 {
   margin-top: 0;
+}
+
+/* Beside the code, the variables leave it the rest of the width, and a long value or code line wraps instead of crossing over */
+@container (width >= 600px) {
+  .software-body > .variables-pane {
+    max-width: 40%;
+  }
+
+  .software-body:has(> .variables-pane) .code-line > .line-body {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: pre-wrap;
+  }
+
+  .software-body:has(> .variables-pane) .line-body > .note {
+    margin-left: 12px;
+  }
 }
 
 @container (width < 600px) {
