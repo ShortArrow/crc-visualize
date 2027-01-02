@@ -84,12 +84,14 @@ export function CodeView({ params, step, focus, lang, lineBreaks, onToggleLine, 
               <span className="bp-gutter" />
             )}
             <span className="ln">{i + 1}</span>
-            <span className="code-text">
-              {line.parts.map((part, k) => (
-                <Part key={k} part={part} focus={focus} />
-              ))}
+            <span className="line-body">
+              <span className="code-text">
+                {line.parts.map((part, k) => (
+                  <Part key={k} part={part} focus={focus} />
+                ))}
+              </span>
+              {line.note ? <span className={`note note-${line.note}`}>{`${CODE_LANGS[lang].comment} ${line.note}`}</span> : null}
             </span>
-            {line.note ? <span className={`note note-${line.note}`}>{`${CODE_LANGS[lang].comment} ${line.note}`}</span> : null}
           </div>
         );
       })}
